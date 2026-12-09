@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCS7 Hydronic System Owner's Manual | Rixens Enterprises</title>
+    <style>
+        :root {
+            --rixen-red: #c4121a;
+            --rixen-red-dark: #990d13;
+            --rixen-charcoal: #181a1d;
+            --rixen-slate: #2c3036;
+            --ink-primary: #1f2328;
+            --ink-secondary: #4d5562;
+            --ink-muted: #6e7781;
+            --surface-canvas: #eef1f4;
+            --surface-page: #ffffff;
+            --surface-subtle: #f6f8fa;
+            --border-strong: #cfd6de;
+            --border-light: #e2e7ed;
+
+            /* ANSI-Style Manual Callout Palette */
+            --danger-bg: #fef2f2;
+            --danger-border: #dc2626;
+            --danger-ink: #991b1b;
+
+            --warning-bg: #fff7ed;
+            --warning-border: #ea580c;
+            --warning-ink: #9a3412;
+
+            --caution-bg: #fefce8;
+            --caution-border: #ca8a04;
+            --caution-ink: #854d0e;
+
+            --note-bg: #f0f9ff;
+            --note-border: #0284c7;
+            --note-ink: #075985;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: var(--ink-primary);
+            background-color: var(--surface-canvas);
+            line-height: 1.6;
+            font-size: 15.5px;
+        }
+
+        /* Top Utility & Document Bar */
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 58px;
+            background: var(--rixen-charcoal);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 18px;
+            z-index: 1100;
+            border-bottom: 3px solid var(--rixen-red);
+            gap: 12px;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .menu-btn {
+            display: none;
+            background: transparent;
+            border: 1px solid #484f58;
+            color: #ffffff;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .brand-logo {
+            height: 28px;
+            width: auto;
+            display: block;
+        }
+
+        .brand-fallback {
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 1rem;
+            white-space: nowrap;
+        }
+
+        .brand-fallback span { color: var(--rixen-red); }
+
+        .doc-switcher {
+            display: flex;
+            background: #282c32;
+            padding: 3px;
+            border-radius: 6px;
+            border: 1px solid #3b4048;
+            overflow-x: auto;
+        }
+
+        .doc-switcher a {
+            color: #c9d1d9;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 5px 11px;
+            border-radius: 4px;
+            transition: background 0.15s, color 0.15s;
+            white-space: nowrap;
+        }
+
+        .doc-switcher a:hover { color: #ffffff; }
+        .doc-switcher a.active-doc {
+            background: var(--rixen-red);
+            color: #ffffff;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-input {
+            background: #282c32;
+            border: 1px solid #444c56;
+            color: #ffffff;
+            padding: 6px 11px;
+            border-radius: 4px;
+            font-size: 0.83rem;
+            width: 175px;
+        }
+        .search-input::placeholder { color: #8b949e; }
+        .search-input:focus {
+            outline: none;
+            border-color: var(--rixen-red);
+        }
+
+        .btn-print {
+            background: #ffffff;
+            color: var(--rixen-charcoal);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s;
+        }
+        .btn-print:hover { background: #e6eaef; }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            position: fixed;
+            top: 58px;
+            left: 0;
+            bottom: 0;
+            width: 280px;
+            background: #ffffff;
+            border-right: 1px solid var(--border-strong);
+            overflow-y: auto;
+            padding: 20px 16px 40px;
+            z-index: 1000;
+            transition: transform 0.25s ease;
+        }
+
+        .sidebar-meta {
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .doc-badge {
+            display: inline-block;
+            font-size: 0.69rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 2px 7px;
+            border-radius: 3px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-strong);
+            color: var(--ink-secondary);
+            margin-bottom: 6px;
+        }
+
+        .doc-badge.remote-badge {
+            background: #eff6ff;
+            border-color: #93c5fd;
+            color: #1e40af;
+        }
+
+        .doc-badge.installer-badge {
+            background: #fff7ed;
+            border-color: #fdba74;
+            color: #9a3412;
+        }
+
+        .sidebar-title {
+            margin: 0;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--ink-primary);
+        }
+
+        .toc-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .toc-list > li { margin-bottom: 5px; }
+
+        .toc-list a {
+            display: block;
+            text-decoration: none;
+            color: var(--ink-secondary);
+            font-size: 0.87rem;
+            padding: 6px 10px;
+            border-left: 3px solid transparent;
+            border-radius: 0 4px 4px 0;
+            transition: all 0.15s;
+        }
+
+        .toc-list a:hover {
+            background: var(--surface-subtle);
+            color: var(--ink-primary);
+        }
+
+        .toc-list li.active > a {
+            border-left-color: var(--rixen-red);
+            background: #fdf2f2;
+            color: var(--rixen-red-dark);
+            font-weight: 700;
+        }
+
+        .sub-toc {
+            list-style: none;
+            padding: 2px 0 4px 14px;
+            margin: 0;
+        }
+
+        .sub-toc a {
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            color: var(--ink-muted);
+        }
+
+        .sub-toc li.active-sub > a {
+            color: var(--rixen-red);
+            font-weight: 600;
+            border-left-color: var(--rixen-red);
+        }
+
+        /* Main Manual Sheet */
+        .page-wrap {
+            margin-left: 280px;
+            padding: 84px 28px 60px;
+        }
+
+        .manual-sheet {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--surface-page);
+            border: 1px solid var(--border-strong);
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+            padding: 48px 56px;
+        }
+
+        /* Formal Technical Publication Title Block */
+        .pub-header {
+            border-bottom: 3px solid var(--rixen-charcoal);
+            padding-bottom: 22px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .pub-kicker {
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--rixen-red);
+            margin-bottom: 6px;
+        }
+
+        .pub-header h1 {
+            margin: 0;
+            font-size: 1.95rem;
+            line-height: 1.2;
+            color: var(--rixen-charcoal);
+            letter-spacing: -0.01em;
+        }
+
+        .pub-subtitle {
+            margin: 8px 0 0;
+            color: var(--ink-secondary);
+            font-size: 0.96rem;
+            max-width: 560px;
+        }
+
+        .pub-spec-box {
+            border: 1px solid var(--border-strong);
+            background: var(--surface-subtle);
+            padding: 10px 14px;
+            font-size: 0.78rem;
+            line-height: 1.55;
+            color: var(--ink-secondary);
+            min-width: 215px;
+        }
+        .pub-spec-box strong { color: var(--ink-primary); }
+
+        /* Sections & Typography */
+        section.manual-section {
+            margin-bottom: 46px;
+            padding-top: 8px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            border-bottom: 2px solid var(--rixen-charcoal);
+            padding-bottom: 8px;
+            margin-bottom: 18px;
+        }
+
+        .section-num {
+            background: var(--rixen-charcoal);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.82rem;
+            padding: 3px 9px;
+            border-radius: 2px;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+        }
+
+        .section-header h2 {
+            margin: 0;
+            font-size: 1.36rem;
+            color: var(--rixen-charcoal);
+        }
+
+        h3 {
+            font-size: 1.06rem;
+            color: var(--rixen-slate);
+            margin: 26px 0 10px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        p { margin: 0 0 14px; }
+
+        /* Lists, Checklists & Step Procedures */
+        ul.spec-list, ol.step-list {
+            margin: 0 0 18px;
+            padding-left: 22px;
+        }
+        ul.spec-list li, ol.step-list li {
+            margin-bottom: 8px;
+        }
+
+        ul.checklist {
+            list-style: none;
+            padding: 0;
+            margin: 12px 0 20px;
+        }
+        ul.checklist li {
+            position: relative;
+            padding: 8px 12px 8px 36px;
+            border: 1px solid var(--border-light);
+            background: var(--surface-subtle);
+            border-radius: 4px;
+            margin-bottom: 6px;
+        }
+        ul.checklist li::before {
+            content: "☐";
+            position: absolute;
+            left: 12px;
+            top: 6px;
+            font-size: 1.1rem;
+            color: var(--rixen-charcoal);
+            font-weight: 700;
+        }
+
+        ol.procedure-steps {
+            counter-reset: step-counter;
+            list-style: none;
+            padding: 0;
+            margin: 14px 0 20px;
+        }
+        ol.procedure-steps > li {
+            counter-increment: step-counter;
+            position: relative;
+            padding: 10px 14px 10px 46px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+        ol.procedure-steps > li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 12px;
+            top: 10px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--rixen-charcoal);
+            color: #ffffff;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Quick Start / Architecture Cards */
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+            gap: 18px;
+            margin: 18px 0;
+        }
+
+        .quick-card {
+            border: 1px solid var(--border-strong);
+            border-top: 4px solid var(--rixen-red);
+            border-radius: 4px;
+            padding: 16px 18px;
+            background: #ffffff;
+        }
+
+        .quick-card h4 {
+            margin: 0 0 10px;
+            font-size: 0.98rem;
+            color: var(--rixen-charcoal);
+        }
+
+        .quick-card ol, .quick-card ul {
+            margin: 0;
+            padding-left: 20px;
+            font-size: 0.91rem;
+        }
+        .quick-card li { margin-bottom: 6px; }
+
+        /* Standardized ANSI Callouts */
+        .callout {
+            margin: 18px 0;
+            padding: 13px 16px;
+            border-left: 5px solid;
+            border-radius: 0 4px 4px 0;
+            font-size: 0.92rem;
+        }
+        .callout-title {
+            display: block;
+            font-weight: 800;
+            font-size: 0.79rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 4px;
+        }
+        .callout p:last-child { margin-bottom: 0; }
+
+        .callout-danger {
+            background: var(--danger-bg);
+            border-color: var(--danger-border);
+        }
+        .callout-danger .callout-title { color: var(--danger-ink); }
+
+        .callout-warning {
+            background: var(--warning-bg);
+            border-color: var(--warning-border);
+        }
+        .callout-warning .callout-title { color: var(--warning-ink); }
+
+        .callout-caution {
+            background: var(--caution-bg);
+            border-color: var(--caution-border);
+        }
+        .callout-caution .callout-title { color: var(--caution-ink); }
+
+        .callout-note {
+            background: var(--note-bg);
+            border-color: var(--note-border);
+        }
+        .callout-note .callout-title { color: var(--note-ink); }
+
+        /* Manual Tables */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 16px 0 22px;
+        }
+
+        table.manual-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.89rem;
+        }
+
+        table.manual-table th,
+        table.manual-table td {
+            border: 1px solid var(--border-strong);
+            padding: 10px 12px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        table.manual-table thead th {
+            background: var(--rixen-slate);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        table.manual-table tbody tr:nth-child(even) {
+            background: var(--surface-subtle);
+        }
+
+        /* Status & Wire Color Swatches */
+        .swatch {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+            font-size: 0.81rem;
+            padding: 2px 8px;
+            border-radius: 3px;
+            border: 1px solid rgba(0,0,0,0.18);
+            white-space: nowrap;
+        }
+        .swatch-white { background: #f8fafc; color: #334155; }
+        .swatch-blue { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+        .swatch-orange { background: #ffedd5; color: #c2410c; border-color: #fdba74; }
+        .swatch-yellow { background: #fef9c3; color: #854d0e; border-color: #fde047; }
+        .swatch-green { background: #dcfce7; color: #166534; border-color: #86efac; }
+        .swatch-red { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+        .swatch-brown { background: #ede0d4; color: #582f0e; border-color: #ddb892; }
+
+        /* Figures & Graceful Missing-Screenshot Fallback */
+        .manual-figure {
+            margin: 20px 0;
+            border: 1px solid var(--border-strong);
+            background: var(--surface-subtle);
+            padding: 14px;
+            text-align: center;
+            border-radius: 4px;
+        }
+
+        .manual-figure img {
+            max-width: 100%;
+            max-height: 440px;
+            width: auto;
+            height: auto;
+            cursor: zoom-in;
+            border: 1px solid var(--border-light);
+            background: #111;
+            display: inline-block;
+        }
+
+        .img-missing-box {
+            display: none;
+            padding: 26px 18px;
+            border: 2px dashed #94a3b8;
+            background: #ffffff;
+            color: var(--ink-secondary);
+            font-size: 0.85rem;
+            border-radius: 4px;
+        }
+        .img-missing-box code {
+            display: inline-block;
+            margin-top: 4px;
+            background: var(--surface-subtle);
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: var(--rixen-red-dark);
+            font-weight: 700;
+        }
+
+        .manual-figure figcaption {
+            margin-top: 10px;
+            font-size: 0.83rem;
+            color: var(--ink-secondary);
+        }
+        .manual-figure figcaption strong { color: var(--ink-primary); }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 24px;
+            align-items: start;
+            margin: 16px 0;
+        }
+
+        code.ui-key {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-strong);
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.86em;
+            font-weight: 600;
+        }
+
+        a.text-link {
+            color: var(--rixen-red);
+            font-weight: 600;
+            text-decoration: none;
+        }
+        a.text-link:hover { text-decoration: underline; }
+
+        /* Footer Support Block */
+        .manual-footer {
+            margin-top: 48px;
+            padding-top: 22px;
+            border-top: 3px solid var(--rixen-charcoal);
+            display: flex;
+            justify-content: space-between;
+            gap: 24px;
+            flex-wrap: wrap;
+            font-size: 0.87rem;
+            color: var(--ink-secondary);
+        }
+        .manual-footer h4 {
+            margin: 0 0 8px;
+            color: var(--rixen-charcoal);
+            font-size: 0.96rem;
+        }
+        .support-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .support-list li { margin-bottom: 5px; }
+
+        /* Lightbox Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(0, 0, 0, 0.88);
+            padding: 40px 20px;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.open { display: flex; }
+        .modal-content {
+            max-width: 92%;
+            max-height: 88vh;
+            object-fit: contain;
+            border-radius: 4px;
+        }
+        .close-modal {
+            position: absolute;
+            top: 16px;
+            right: 28px;
+            color: #ffffff;
+            font-size: 36px;
+            font-weight: 700;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .search-hidden { display: none !important; }
+
+        /* Responsive Layout */
+        @media (max-width: 1020px) {
+            .menu-btn { display: inline-block; }
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); box-shadow: 4px 0 18px rgba(0,0,0,0.2); }
+            .page-wrap { margin-left: 0; padding: 76px 14px 40px; }
+            .manual-sheet { padding: 28px 22px; }
+            .two-col { grid-template-columns: 1fr; }
+            .search-input { width: 130px; }
+        }
+
+        @media (max-width: 680px) {
+            .search-input { display: none; }
+            .doc-switcher a { padding: 5px 8px; font-size: 0.74rem; }
+        }
+
+        /* =========================================================
+           CLEAN PRINT & SAVE-AS-PDF STYLESHEET
+           ========================================================= */
+        @media print {
+            @page {
+                size: letter;
+                margin: 0.58in 0.58in 0.62in 0.58in;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            body {
+                background: #ffffff !important;
+                font-size: 10pt;
+                line-height: 1.44;
+                color: #000000;
+            }
+
+            .topbar,
+            .sidebar,
+            .modal,
+            .no-print {
+                display: none !important;
+            }
+
+            .page-wrap {
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .manual-sheet {
+                max-width: 100% !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+
+            .pub-header {
+                margin-bottom: 16pt;
+                padding-bottom: 10pt;
+            }
+
+            .pub-header h1 { font-size: 17.5pt; }
+
+            section.manual-section {
+                margin-bottom: 20pt;
+                page-break-inside: auto;
+            }
+
+            .section-header,
+            h2, h3, h4 {
+                page-break-after: avoid;
+                break-after: avoid;
+            }
+
+            .callout,
+            .quick-card,
+            .manual-figure,
+            ol.procedure-steps > li,
+            ul.checklist > li,
+            table.manual-table tr {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            .manual-figure img {
+                max-height: 3.0in !important;
+            }
+
+            a.text-link::after {
+                content: " (" attr(href) ")";
+                font-weight: 400;
+                font-size: 8.5pt;
+                color: #444;
+            }
+            a.internal-doc-link::after {
+                content: "" !important;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="brand-group">
+            <button id="menu-toggle" class="menu-btn" aria-label="Toggle Table of Contents">☰ Contents</button>
+            <a href="https://rixens.com/" target="_blank" rel="noopener" class="brand-fallback">
+                <img src="images/rixenLogo.png" alt="Rixens Enterprises" class="brand-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                <span style="display:none;">RIXEN'S <span>MCS7</span></span>
+            </a>
+            <nav class="doc-switcher" aria-label="Manual Edition">
+                <a href="mcs7-owners-manual.html" class="active-doc">MCS7 Owner's Manual</a>
+                <a href="mcs7-remote-manual.html">Touchscreen Remote</a>
+                <a href="mcs7-installer-manual.html">Installer &amp; Service</a>
+            </nav>
+        </div>
+
+        <div class="topbar-actions">
+            <input type="search" id="manual-search" class="search-input" placeholder="Filter owner topics...">
+            <button type="button" class="btn-print" onclick="window.print()">⎙ Print / Save PDF</button>
+        </div>
+    </header>
+
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-meta">
+            <span class="doc-badge">System Owner's Manual</span>
+            <p class="sidebar-title">Mobile Comfort System 7</p>
+        </div>
+        <ul class="toc-list">
+            <li><a href="#sec-1">1. System Overview &amp; Quick Start</a></li>
+            <li><a href="#sec-2">2. Thermostat Controls &amp; Colors</a>
+                <ul class="sub-toc">
+                    <li><a href="#sec-2-1">Interface Callout Map</a></li>
+                    <li><a href="#sec-2-2">Icon Color Reference</a></li>
+                </ul>
+            </li>
+            <li><a href="#sec-3">3. Choosing a Heat Source</a>
+                <ul class="sub-toc">
+                    <li><a href="#sec-3-1">Heat Source Comparison</a></li>
+                    <li><a href="#sec-3-2">Furnace (Diesel / Gas)</a></li>
+                    <li><a href="#sec-3-3">Electric Element (120V)</a></li>
+                    <li><a href="#sec-3-4">Engine Waste Heat</a></li>
+                </ul>
+            </li>
+            <li><a href="#sec-4">4. Cabin Climate &amp; Fan Modes</a></li>
+            <li><a href="#sec-5">5. Hot Water, Floor &amp; Pre-Heat</a>
+                <ul class="sub-toc">
+                    <li><a href="#sec-5-1">Continuous Hot Water</a></li>
+                    <li><a href="#sec-5-2">Radiant Floor Heat</a></li>
+                    <li><a href="#sec-5-3">Engine Block Pre-Heat</a></li>
+                    <li><a href="#sec-5-4">Auxiliary Zone</a></li>
+                </ul>
+            </li>
+            <li><a href="#sec-6">6. Presets &amp; Phone/Tablet Access</a></li>
+            <li><a href="#sec-7">7. Maintenance &amp; Winterization</a>
+                <ul class="sub-toc">
+                    <li><a href="#sec-7-1">Monthly &amp; Glycol Care</a></li>
+                    <li><a href="#sec-7-2">Freeze Winterization</a></li>
+                </ul>
+            </li>
+            <li><a href="#sec-8">8. Troubleshooting &amp; Support</a></li>
+        </ul>
+    </aside>
+
+    <div class="page-wrap">
+        <main class="manual-sheet">
+
+            <div class="pub-header">
+                <div>
+                    <div class="pub-kicker">Rixens Hydronic Comfort Systems • Owner's Operations Manual</div>
+                    <h1>Mobile Comfort System 7 (MCS7)</h1>
+                    <p class="pub-subtitle">Daily operation, climate control, hot water, and seasonal maintenance guide for the MCS7 PowerBox web thermostat.</p>
+                </div>
+                <div class="pub-spec-box">
+                    <div><strong>Document:</strong> DOC-MCS7-OPS</div>
+                    <div><strong>Heater:</strong> Eberspächer S3 (12V)</div>
+                    <div><strong>Portal URL:</strong> <code class="ui-key">http://10.10.10.10/</code></div>
+                    <div class="no-print"><strong>Wall Display Help:</strong> <a href="mcs7-remote-manual.html" class="text-link internal-doc-link">Touchscreen Guide →</a></div>
+                </div>
+            </div>
+
+            <!-- SECTION 1 -->
+            <section id="sec-1" class="manual-section">
+                <div class="section-header">
+                    <span class="section-num">SECTION 1</span>
+                    <h2>How Your System Works &amp; Quick Start</h2>
+                </div>
+
+                <p>Your Rixens <strong>Mobile Comfort System 7 (MCS7)</strong> circulates heated glycol fluid through a closed hydronic loop to provide quiet cabin air heat, continuous on-demand hot water, and optional radiant floor heat or engine pre-heating. The system is managed by the <strong>Rixens PowerBox</strong> control board, which broadcasts its own local Wi-Fi network inside your vehicle—no cellular or satellite service required.</p>
+
+                <p>You can operate the MCS7 thermostat identically from either your wall-mounted <strong>5.5" Touchscreen Remote</strong> or any phone, tablet, or laptop connected to the PowerBox Wi-Fi at <code class="ui-key">http://10.10.10.10/</code>.</p>
+
+                <div class="callout callout-note">
+                    <span class="callout-title">How the MCS7 Runs — The Two-Part Rule</span>
+                    <p>To produce heat or hot water, the system always needs <strong>both</strong>:<br>
+                    1. <strong>A Heat Source</strong> (left side of screen): <strong>Furnace</strong>, <strong>Electric</strong>, or <strong>Engine</strong>.<br>
+                    2. <strong>A Call for Heat</strong> (center or right side): a <strong>Thermostat Setpoint</strong> above current room temp, the <strong>Hot Water</strong> button, <strong>Floor</strong> heat, or <strong>Pre-Heat</strong>.<br>
+                    Selecting a heat source alone puts it in <span class="swatch swatch-blue">Blue</span> (Standby) until something calls for heat.</p>
+                </div>
+
+                <div class="quick-grid">
+                    <div class="quick-card">
+                        <h4>🔥 Quick Start: Heat the Cabin</h4>
+                        <ol>
+                            <li><strong>Open Thermostat:</strong> Tap your wall touchscreen to wake it (or open <code class="ui-key">http://10.10.10.10/</code> on your phone).</li>
+                            <li><strong>Select Heat Source:</strong> Tap <strong>Furnace</strong> (top left). It turns <span class="swatch swatch-blue">Blue</span> (Standby), then <span class="swatch swatch-orange">Orange</span> when firing.</li>
+                            <li><strong>Set Target Temp:</strong> Tap the large center room temperature, adjust <strong>Set Temp</strong> with <code class="ui-key">+</code> / <code class="ui-key">-</code>, and tap <strong>OK</strong>.</li>
+                            <li><strong>Automatic Blowers:</strong> Cabin fans stay off until the glycol loop warms up (<span class="swatch swatch-yellow">Yellow</span> <strong>Fluid Temp</strong> dot), then blow warm air automatically.</li>
+                        </ol>
+                    </div>
+
+                    <div class="quick-card">
+                        <h4>🚿 Quick Start: Continuous Hot Shower</h4>
+                        <ol>
+                            <li><strong>Enable Furnace:</strong> Tap <strong>Furnace</strong> on the left side of the screen (<em>do not</em> use Electric alone for showers).</li>
+                            <li><strong>Engage Hot Water Mode:</strong> Tap <strong>Hot Water</strong> (top right) so the furnace fires continuously without cycling off.</li>
+                            <li><strong>Wait for Yellow Dot:</strong> Verify the bottom-right <strong>Fluid Temp</strong> indicator turns solid <span class="swatch swatch-yellow">Yellow</span> (158°F+).</li>
+                            <li><strong>Pace Water Flow:</strong> Set shower flow near <strong>0.8 GPM</strong> for endless hot water. Turn <strong>Hot Water</strong> off after showering.</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2 -->
+            <section id="sec-2" class="manual-section">
+                <div class="section-header">
+                    <span class="section-num">SECTION 2</span>
+                    <h2>Thermostat Interface &amp; Icon Status Colors</h2>
+                </div>
+
+                <p>The MCS7 control screen is divided into three columns: <strong>Heat Sources</strong> (left), <strong>Cabin Climate &amp; Fan Status</strong> (center), and <strong>Zones &amp; Outputs</strong> (right). Unused optional icons (such as <em>Floor</em>, <em>Engine</em>, or <em>Pre-Heat</em>) may be hidden if your vehicle builder did not install those kits.</p>
+
+                <h3 id="sec-2-1">2.1 Thermostat Screen Callout Map</h3>
+
+                <figure class="manual-figure">
+                    <img src="images/placeholder_screen_layout.jpg" alt="MCS7 Web Thermostat Interface Callout Map 1 through 12" onerror="handleMissingImg(this)">
+                    <div class="img-missing-box">
+                        <strong>Screenshot Slot — Main Thermostat Callout Map (1–12)</strong><br>
+                        Drop your numbered thermostat layout image into: <code>images/placeholder_screen_layout.jpg</code>
+                    </div>
+                    <figcaption><strong>Figure 2-1:</strong> MCS7 Web Thermostat Layout displayed on the wall remote and mobile portal.</figcaption>
+                </figure>
+
+                <div class="table-wrap">
+                    <table class="manual-table">
+                        <thead>
+                            <tr>
+                                <th style="width:7%">#</th>
+                                <th style="width:27%">Control / Readout</th>
+                                <th style="width:18%">Location</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>1</strong></td>
+                                <td><strong>System Status &amp; Fault Pill</strong></td>
+                                <td>Top Left</td>
+                                <td>Shows green <code class="ui-key">On OK</code> during normal operation, or displays active furnace fault codes.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>2</strong></td>
+                                <td><strong>Menu</strong></td>
+                                <td>Top Left</td>
+                                <td>Opens Diagnostics, Settings (°F/°C, Wi-Fi, Presets), About (firmware/priming), and QR manual link.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>3</strong></td>
+                                <td><strong>Fan Speed</strong></td>
+                                <td>Upper Center</td>
+                                <td>Displays cabin blower status (<code class="ui-key">Off</code>, <code class="ui-key">Auto</code>, or manual <code class="ui-key">10%–100%</code>).</td>
+                            </tr>
+                            <tr>
+                                <td><strong>4</strong></td>
+                                <td><strong>Furnace</strong></td>
+                                <td>Left Column</td>
+                                <td>Arms the Eberspächer S3 5 kW (17,000 BTU) diesel or gasoline hydronic furnace.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>5</strong></td>
+                                <td><strong>Electric</strong></td>
+                                <td>Left Column</td>
+                                <td>Arms the 120V AC, 1,500W (5,000 BTU) immersion heating element (shore power required).</td>
+                            </tr>
+                            <tr>
+                                <td><strong>6</strong></td>
+                                <td><strong>Engine</strong></td>
+                                <td>Left Column</td>
+                                <td>Captures engine coolant waste heat while driving, or runs a 20-minute residual heat cycle after parking.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>7</strong></td>
+                                <td><strong>Cabin Temp, Humidity &amp; Set Temp</strong></td>
+                                <td>Center</td>
+                                <td>Live interior air sensor temperature and humidity; tap anywhere in the center to adjust <strong>Set Temp</strong>.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>8</strong></td>
+                                <td><strong>Hot Water</strong></td>
+                                <td>Right Column</td>
+                                <td>Commands continuous burner operation to supply on-demand hot water for showering and sinks.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>9</strong></td>
+                                <td><strong>Floor</strong></td>
+                                <td>Right Column</td>
+                                <td>Enables the radiant floor glycol circulation pump whenever the thermostat calls for heat.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>10</strong></td>
+                                <td><strong>Pre-Heat</strong></td>
+                                <td>Right Column</td>
+                                <td>Runs a 40-minute cycle using the furnace to warm the vehicle engine block prior to cold-weather starts.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>11</strong></td>
+                                <td><strong>Aux Zone</strong></td>
+                                <td>Right Column</td>
+                                <td>Toggles an optional builder-wired secondary zone or auxiliary output.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>12</strong></td>
+                                <td><strong>Fluid Temp</strong></td>
+                                <td>Bottom Right</td>
+                                <td>Color-coded circle indicating live glycol loop temperature (cold, fan threshold, or hot-water ready).</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 id="sec-2-2">2.2 Understanding Icon &amp; Fluid Status Colors</h3>
+                <p>Icons change color to show whether a function is <strong>Off</strong>, <strong>Armed in Standby</strong> (waiting for a thermostat demand), or <strong>Actively Heating</strong>:</p>
+
+                <div class="table-wrap">
+                    <table class="manual-table">
+                        <thead>
+                            <tr>
+                                <th style="width:27%">Icon Group</th>
+                                <th style="width:21%">Off / Cold</th>
+                                <th style="width:26%">Standby / Warming</th>
+                                <th style="width:26%">Active / Ready</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Furnace, Engine, Hot Water, Pre-Heat</strong></td>
+                                <td><span class="swatch swatch-white">White / "OFF"</span> Disabled</td>
+                                <td><span class="swatch swatch-blue">Blue</span> Armed; waiting for heat call</td>
+                                <td><span class="swatch swatch-orange">Orange</span> Actively firing / pumping heat</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Electric Element</strong></td>
+                                <td><span class="swatch swatch-white">White / "OFF"</span> Disabled</td>
+                                <td><span class="swatch swatch-blue">Blue</span> Armed; waiting for heat call</td>
+                                <td><span class="swatch swatch-yellow">Yellow</span> 120V element energized</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Floor (Radiant Loop)</strong></td>
+                                <td><span class="swatch swatch-white">White / "OFF"</span> Disabled</td>
+                                <td><span class="swatch swatch-blue">Blue</span> Armed; cabin at setpoint</td>
+                                <td><span class="swatch swatch-green">Green</span> Floor glycol pump running</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Fluid Temp Circle (#12)</strong></td>
+                                <td><span class="swatch swatch-white">Dark / Outline</span> Glycol cold</td>
+                                <td><span class="swatch swatch-blue">Blue (~122°F)</span> Warming; fan threshold</td>
+                                <td><span class="swatch swatch-yellow">Yellow (158°F+)</span> Hot; fans &amp; shower ready</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- SECTION 3 -->
+            <section id="sec-3" class="manual-section">
+                <div class="section-header">
+                    <span class="section-num">SECTION 3</span>
+                    <h2>Choosing a Heat Source</h2>
+                </div>
+
+                <p>At least one heat source on the left side of the screen must be enabled for the MCS7 to produce hot air or hot water.</p>
+
+                <h3 id="sec-3-1">3.1 Heat Source Comparison</h3>
+
+                <div class="table-wrap">
+                    <table class="manual-table">
+                        <thead>
+                            <tr>
+                                <th style="width:19%">Heat Source</th>
+                                <th style="width:20%">Heat Output</th>
+                                <th style="width:21%">Energy Source</th>
+                                <th style="width:17%">Continuous Shower?</th>
+                                <th>Recommended Scenario</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Furnace</strong></td>
+                                <td>17,000 BTU<br><small>(5.0 kW → 1.3/1.8 kW)</small></td>
+                                <td>Vehicle Diesel or Gas + 12V DC</td>
+                                <td><strong>Yes</strong> (~0.8 GPM)</td>
+                                <td>All off-grid camping, freezing weather, and continuous hot water.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Electric</strong></td>
+                                <td>5,000 BTU<br><small>(1,500 W)</small></td>
+                                <td>120V AC Shore Power / Generator</td>
+                                <td><strong>No</strong> (Supplemental)</td>
+                                <td>Silent, fuel-free cabin heat at campgrounds down to ~35°F outdoor temp.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Furnace + Electric</strong></td>
+                                <td>22,000 BTU<br><small>(6.5 kW combined)</small></td>
+                                <td>Vehicle Fuel + 120V Shore Power</td>
+                                <td><strong>Yes (Peak Output)</strong></td>
+                                <td>Fastest cold-cabin recovery and maximum hot-water performance on hookups.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Engine</strong> <small>(Optional)</small></td>
+                                <td>Up to 30 kW<br><small>(Plate Exchanger)</small></td>
+                                <td>Hot Vehicle Engine Coolant</td>
+                                <td><strong>Yes</strong> (when engine hot)</td>
+                                <td>Free cabin heat and hot water while driving, plus 20-min capture after parking.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 id="sec-3-2">3.2 Furnace (Eberspächer S3 Fuel Heater)</h3>
+                <p>Tap <strong>Furnace</strong> to arm your primary hydronic heater (<span class="swatch swatch-blue">Blue</span>). On a call for heat, the icon turns <span class="swatch swatch-orange">Orange</span> and the burner modulates smoothly between 5.0 kW and 1.3 kW (1.8 kW for gasoline models) to hold glycol temperature steady.</p>
+
+                <h3 id="sec-3-3">3.3 Electric Element (120V Shore Power)</h3>
+                <p>Tap <strong>Electric</strong> to use the 120V, 1,500W immersion element located inside the MCS7 expansion tank (<span class="swatch swatch-blue">Blue</span> standby; <span class="swatch swatch-yellow">Yellow</span> active).</p>
+
+                <div class="callout callout-warning">
+                    <span class="callout-title">Warning — Shore Power Only (Do Not Run on Battery Inverter)</span>
+                    <p>Operate <strong>Electric</strong> heat only when plugged into 120V shore power or a generator. Running a 1,500W continuous load through an inverter will rapidly drain your house batteries. Most upfitters wire this circuit so it energizes exclusively on shore power.</p>
+                </div>
+
+                <h3 id="sec-3-4">3.4 Engine Waste Heat Capture (Optional)</h3>
+                <p>Engine waste-heat capture requires an <strong>additional engine-to-glycol plate heat exchanger</strong> installed up front in the vehicle's engine bay.</p>
+                <ul class="spec-list">
+                    <li><strong>Engine Running:</strong> Whenever your vehicle engine is running (and the optional plate exchanger is installed), the <strong>Engine</strong> icon operates automatically as a read-only status indicator (<span class="swatch swatch-blue">Blue</span> idle; <span class="swatch swatch-orange">Orange</span> actively transferring engine heat into the MCS7 loop).</li>
+                    <li><strong>Engine Off (20-Minute Residual Cycle):</strong> After parking with a warm engine, tap <strong>Engine</strong> to circulate leftover engine block heat into your cabin or hot water system for a timed <strong>20-minute cycle</strong>.</li>
+                </ul>
+            </section>
+
+            <!-- SECTION 4 -->
+            <section id="sec-4" class="manual-section">
+                <div class="section-header">
+                    <span class="section-num">SECTION 4</span>
+                    <h2>Cabin Climate &amp; Fan Speed Control</h2>
+                </div>
+
+                <p>Tap anywhere in the <strong>center of the main screen</strong> to open the Fan Speed and Thermostat adjustment panel.</p>
+
+                <figure class="manual-figure">
+                    <img src="images/placeholder_thermostat.jpg" alt="MCS7 Thermostat and Fan Control Screen" onerror="handleMissingImg(this)">
+                    <div class="img-missing-box">
+                        <strong>Screenshot Slot — Thermostat &amp; Fan Control Panel</strong><br>
+                        Drop your thermostat adjustment screenshot into: <code>images/placeholder_thermostat.jpg</code>
+                    </div>
+                    <figcaption><strong>Figure 4-1:</strong> Adjusting Fan Mode (Auto vs. Manual %) and Cabin Set Temp.</figcaption>
+                </figure>
+
+                <ol class="procedure-steps">
+                    <li><strong>Set Desired Room Temperature:</strong> Verify <strong>Thermostat Enabled</strong> is toggled green, tap <code class="ui-key">-</code> or <code class="ui-key">+</code> under <strong>Set Temp</strong>, and tap <strong>OK</strong>.</li>
+                    <li><strong>Choose Auto or Manual Fan Speed:</strong> Tap the <strong>percentage number</strong> (or <strong>Auto</strong> label) at the top of the panel to toggle modes. <strong>Auto</strong> runs fans higher during initial warm-up and slows them down quietly as the cabin reaches setpoint; <strong>Manual</strong> locks fan speed between <strong>10% and 99%/100%</strong> in 5% steps.</li>
+                    <li><strong>Summer Water-Only Mode:</strong> Toggle <strong>Fan Enabled</strong> OFF whenever you want to heat domestic water without blowing warm air into the cabin.</li>
+                </ol>
+
+                <div class="callout callout-note">
+                    <span class="callout-title">Note — Why Fans Wait Before Blowing</span>
+                    <p>Cabin blowers will not start until a heat source is active and the <strong>Fluid Temp</strong> indicator turns <span class="swatch swatch-yellow">Yellow</span>. This built-in delay prevents blowing cold air while the glycol loop is still warming up.</p>
+                </div>
+            </section>
+
+            <!-- SECTION 5 -->
+            <section id="sec-5" class="manual-section">
+                <div class="section-header">
+                    <span class="section-num">SECTION 5</span>
+                    <h2>Hot Water, Floor Heat &amp; Engine Pre-Heat</h2>
+                </div>
+
+                <h3 id="sec-5-1">5.1 Continuous Domestic Hot Water</h3>
+                <p>Tap <strong>Furnace</strong> (left) and <strong>Hot Water</strong> (top right) before showering. Engaging <strong>Hot Water</strong> overrides normal thermostat cycling so the burner stays lit continuously. Once <strong>Fluid Temp</strong> turns <span class="swatch swatch-yellow">Yellow</span>, maintain water flow around <strong>0.8 GPM</strong> for continuous hot water. When hooked up to shore power, you may select <strong>Furnace + Electric</strong> together for 22,000 BTU peak recovery.</p>
+
+                <h3 id="sec-5-2">5.2 Radiant Floor Heat (Optional)</h3>
+                <p>Tap <strong>Floor</strong> to enable under-floor glycol circulation. Controlled by your cabin thermostat, the icon turns <span class="swatch swatch-green">Green</span> whenever the floor pump is actively circulating heat, working alongside cabin blowers for quiet, even comfort.</p>
+
+                <h3 id="sec-5-3">5.3 Cold-Weather Engine Pre-Heat (Optional)</h3>
+                <p>Engine Pre-Heat requires <strong>both</strong> the optional front <strong>plate heat exchanger</strong> <em>and</em> an <strong>extra circulation pump</strong> installed on the engine coolant loop. Tap <strong>Pre-Heat</strong> (lower right) in freezing weather to warm your vehicle's engine block prior to starting. The furnace and engine-side pump run automatically for a preset <strong>40-minute cycle</strong> (<span class="swatch swatch-orange">Orange</span>), reducing cold-start wear and eliminating unnecessary idling.</p>
+
+                <h3 id="sec-5-4">5.4 Auxiliary Zone Control (Optional)</h3>
+                <p>Controls a custom analog zone configured by your vehicle builder (such as a wet-bay heater or secondary blower). Consult your upfitter's documentation for build-specific details.</p>
+            </section>
+
+            <!-- SECTION 6 -->
+            <section id="sec-6" class="manual-section">
+                <div class="section-header">
+                    <span class="section-num">SECTION 6</span>
+                    <h2>Presets, Units &amp; Connecting Your Phone</h2>
+                </div>
+
+                <h3>6.1 Temperature Units (°F / °C) &amp; System Presets</h3>
+                <p>Open <strong>Menu → Settings</strong> to switch display units between <code class="ui-key">°F</code> and <code class="ui-key">°C</code> under <em>User Preferences</em>, or tap <strong>System Presets</strong> to save a favorite fan speed, heat source selection, and cabin temperature. Always tap <strong>OK</strong> at the bottom of the Settings page to apply changes.</p>
+
+                <h3>6.2 Controlling MCS7 from a Phone, Tablet, or Laptop</h3>
+                <p>Your MCS7 PowerBox broadcasts its own Wi-Fi Access Point whenever powered:</p>
+                <ol class="procedure-steps">
+                    <li>Join the Wi-Fi network named <code class="ui-key">RIXEN...</code> (followed by your control box ID, visible under <strong>Menu → Settings</strong>). Enter the WPA2 password (factory default: <code class="ui-key">12341234</code>).</li>
+                    <li>If your phone prompts that the network has no internet connection, select <strong>Stay Connected / Keep Trying Wi-Fi</strong>.</li>
+                    <li>Open any web browser and enter <code class="ui-key">http://10.10.10.10/</code> to open the live MCS7 web portal.</li>
+                </ol>
+
+                <div class="callout callout-caution">
+                    <span class="callout-title">Caution — Two-Device Wi-Fi Limit &amp; Password Changes</span>
+                    <p>For best responsiveness, connect <strong>no more than two Wi-Fi devices at a time</strong> directly to the PowerBox access point (remembering that your wall-mounted Touchscreen Remote counts as one connected device). If you change the Wi-Fi SSID or password, your wall touchscreen will immediately disconnect until re-paired—follow the <a href="mcs7-remote-manual.html#sec-4" class="text-link internal-doc-link">Touchscreen Remote Wi-Fi Pairing Guide</a>.</p>
+                </div>
+            </section>
+
+            <!-- SECTION 7 (NEW FROM MCS7Maintence.pdf) -->
+            <section id="sec-7" class="manual-section">
+                <div class="section-header">
+                    <span class="section-num">SECTION 7</span>
+                    <h2>Routine Maintenance &amp; Winterization</h2>
+                </div>
+
+                <h3 id="sec-7-1">7.1 Pre-Trip, Monthly &amp; Glycol Coolant Care</h3>
+                <p>Follow this schedule to keep your Eberspächer furnace and hydronic loop reliable year-round:</p>
+
+                <ul class="checklist">
+                    <li><strong>Before Each Trip (Startup Check):</strong> Confirm the under-vehicle furnace exhaust and air intake pipes are clear of mud, snow, or debris; verify vehicle fuel level is above 1/4 tank; check house 12V battery voltage.</li>
+                    <li><strong>Monthly Exercise (Year-Round):</strong> Run the fuel <strong>Furnace</strong> under load for a <strong>minimum of 15 minutes every month</strong> (even during summer) to lubricate pump seals and prevent stale fuel deposits.</li>
+                    <li><strong>Quarterly Coolant Inspection:</strong> Check the glycol expansion tank level every 3 months. Inspect fluid visually for discoloration/contamination and check for any unusual odor.</li>
+                    <li><strong>Long-Term Coolant Replacement:</strong> Flush and replace system glycol every <strong>8 to 10 years</strong> of service.</li>
+                </ul>
+
+                <div class="callout callout-caution">
+                    <span class="callout-title">Caution — Topping Off Glycol Coolant Properly</span>
+                    <p>• Maintain cold coolant level approximately <strong>1/2 inch (12.7 mm) below the top of the expansion tank</strong> to allow room for heat expansion.<br>
+                    • Always top off with the <strong>exact same glycol formulation</strong> (or an all-makes universal coolant). <strong>Never mix incompatible glycol types</strong>, which can react chemically and emulsify/gel inside heat exchangers.<br>
+                    • If the installed glycol type cannot be identified, top off small amounts using <strong>deionized or distilled water only</strong>—<strong>never use tap water</strong>.</p>
+                </div>
+
+                <h3 id="sec-7-2">7.2 Freezing-Weather Winterization</h3>
+                <ul class="spec-list">
+                    <li><strong>Hydronic Glycol Loop:</strong> Premixed system glycol protects the closed heating loop from freezing during cold storage. Before severe winter storage, test a sample with a <strong>refractometer</strong> to verify freeze-point protection (especially if distilled water was ever added).</li>
+                    <li><strong>Domestic Fresh Water System (Mandatory Drain):</strong> If the vehicle will be stored unheated in freezing temperatures, <strong>drain the entire domestic fresh water plumbing system</strong>. Clear residual water out of the MCS7 domestic hot-water heat exchanger using regulated compressed air at <strong>10 PSI (0.69 bar) maximum</strong>.</li>
+                </ul>
+
+                <div class="callout callout-danger">
+                    <span class="callout-title">Danger / Equipment Damage — 10 PSI Air Limit &amp; Freeze Warranty</span>
+                    <p><strong>Do not exceed 10 PSI (0.69 bar)</strong> when blowing out the domestic water heat exchanger, and never leave stagnant water inside the domestic loop during freezing storage. The Rixens warranty does <strong>not</strong> cover freeze-cracked heat exchangers or damage caused by excessive compressed-air pressure.</p>
+                </div>
+            </section>
+
+            <!-- SECTION 8 -->
+            <section id="sec-8" class="manual-section">
+                <div class="section-header">
+                    <span class="section-num">SECTION 8</span>
+                    <h2>Owner Troubleshooting &amp; Support</h2>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="manual-table">
+                        <thead>
+                            <tr>
+                                <th style="width:28%">Symptom</th>
+                                <th style="width:30%">Likely Cause</th>
+                                <th>Corrective Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Wall touchscreen shows "Webpage not available", a blue sky wallpaper, or a frozen value</strong></td>
+                                <td>Page needs a refresh, remote joined home/campground Wi-Fi, or Fully Kiosk exited.</td>
+                                <td>See the dedicated <a href="mcs7-remote-manual.html#sec-3" class="text-link internal-doc-link">Touchscreen Remote Troubleshooting &amp; Wi-Fi Recovery Guide</a> to refresh the page or re-pair to <code class="ui-key">RIXEN...</code>.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Furnace is running, but cabin fans will not turn on</strong></td>
+                                <td>Glycol loop is still below fan threshold, or Fan Enabled switch is off.</td>
+                                <td>1. Wait 3–5 minutes for the bottom-right <strong>Fluid Temp</strong> circle to turn <span class="swatch swatch-yellow">Yellow</span>.<br>2. Tap center screen and verify <strong>Fan Enabled</strong> and <strong>Thermostat Enabled</strong> are toggled green.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Hot water cools off mid-shower</strong></td>
+                                <td>Using Electric heat alone, Hot Water button off, or water flow exceeds 0.8 GPM.</td>
+                                <td>1. Enable <strong>Furnace</strong> (17,000 BTU) and tap <strong>Hot Water</strong> (top right).<br>2. Confirm <strong>Fluid Temp</strong> dot is <span class="swatch swatch-yellow">Yellow</span> before opening faucet.<br>3. Reduce shower flow to ~<strong>0.8 GPM</strong>.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Furnace fails to light after vehicle ran low on fuel</strong></td>
+                                <td>Auxiliary fuel standpipe drew air when tank dropped near 1/4 level.</td>
+                                <td>Fill vehicle fuel tank above 1/4. If air-locked, prime the fuel line in 5-second bursts via <strong>Menu → About → Prime Fuel Pump 5s</strong> (see <a href="mcs7-installer-manual.html#sec-4" class="text-link internal-doc-link">Service Manual Section 4</a>).</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Fault code shown in top-left status pill</strong></td>
+                                <td>Furnace logged a voltage, airflow, or ignition fault.</td>
+                                <td>Open <strong>Menu → Diagnostics</strong> and note any code prefixed with <strong>AF</strong> (Actual Live Fault). Look up the code at <a href="https://rixens.com/pages/learning-center" target="_blank" rel="noopener" class="text-link">rixens.com/pages/learning-center</a> or call Rixens Support.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <footer class="manual-footer">
+                    <div>
+                        <h4>Rixens Enterprises, Inc. — Technical &amp; Customer Support</h4>
+                        <ul class="support-list">
+                            <li><strong>Toll-Free Support (M–F, 8 AM – 5 PM PT):</strong> (800) 925-6260</li>
+                            <li><strong>Main Office (Sandy, Oregon):</strong> (503) 668-6090 <em>(New Upfitters: Ext. 007)</em></li>
+                            <li><strong>After-Hours Emergency Tech Support (Call or Text):</strong> (503) 744-2408</li>
+                            <li><strong>Email &amp; Learning Center:</strong> <a href="mailto:contact@rixens.com" class="text-link">contact@rixens.com</a> • <a href="https://rixens.com/pages/learning-center" target="_blank" rel="noopener" class="text-link">rixens.com/pages/learning-center</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Factory Location</h4>
+                        <p style="margin:0;">37600 C Ruben Ln.<br>Sandy, OR 97055<br>Est. 1985 • www.rixens.com</p>
+                    </div>
+                </footer>
+            </section>
+
+        </main>
+    </div>
+
+    <div id="image-modal" class="modal" role="dialog" aria-label="Expanded Image View">
+        <span class="close-modal" aria-label="Close">&times;</span>
+        <img class="modal-content" id="expanded-img" alt="">
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // 1. Mobile sidebar toggle
+            const menuBtn = document.getElementById("menu-toggle");
+            const sidebar = document.getElementById("sidebar");
+            if (menuBtn && sidebar) {
+                menuBtn.addEventListener("click", () => sidebar.classList.toggle("open"));
+                sidebar.querySelectorAll("a").forEach(link => {
+                    link.addEventListener("click", () => {
+                        if (window.innerWidth <= 1020) sidebar.classList.remove("open");
+                    });
+                });
+            }
+
+            // 2. Scroll-spy active section highlighting
+            const sections = document.querySelectorAll("section.manual-section[id]");
+            const subHeadings = document.querySelectorAll("h3[id]");
+            const topNavItems = document.querySelectorAll(".toc-list > li");
+            const subNavItems = document.querySelectorAll(".sub-toc > li");
+
+            const updateActiveNav = () => {
+                let activeSec = "";
+                let activeSub = "";
+                const offset = 135;
+
+                sections.forEach(sec => {
+                    if (window.scrollY >= sec.offsetTop - offset) {
+                        activeSec = sec.id;
+                    }
+                });
+
+                subHeadings.forEach(sub => {
+                    if (window.scrollY >= sub.offsetTop - offset) {
+                        activeSub = sub.id;
+                    }
+                });
+
+                topNavItems.forEach(li => {
+                    const a = li.querySelector(":scope > a");
+                    li.classList.toggle("active", Boolean(a && a.getAttribute("href") === `#${activeSec}`));
+                });
+
+                subNavItems.forEach(li => {
+                    const a = li.querySelector("a");
+                    li.classList.toggle("active-sub", Boolean(a && a.getAttribute("href") === `#${activeSub}`));
+                });
+            };
+
+            window.addEventListener("scroll", updateActiveNav, { passive: true });
+            updateActiveNav();
+
+            // 3. Quick Section Filter / Search
+            const searchInput = document.getElementById("manual-search");
+            if (searchInput) {
+                searchInput.addEventListener("input", (e) => {
+                    const q = e.target.value.trim().toLowerCase();
+                    sections.forEach(sec => {
+                        if (!q) {
+                            sec.classList.remove("search-hidden");
+                        } else {
+                            const match = sec.innerText.toLowerCase().includes(q);
+                            sec.classList.toggle("search-hidden", !match);
+                        }
+                    });
+                });
+            }
+
+            // 4. Image Lightbox Modal
+            const modal = document.getElementById("image-modal");
+            const modalImg = document.getElementById("expanded-img");
+            const closeBtn = document.querySelector(".close-modal");
+
+            document.querySelectorAll(".manual-figure img").forEach(img => {
+                img.addEventListener("click", () => {
+                    if (img.style.display === "none") return;
+                    modalImg.src = img.src;
+                    modalImg.alt = img.alt;
+                    modal.classList.add("open");
+                });
+            });
+
+            const closeModal = () => modal.classList.remove("open");
+            if (closeBtn) closeBtn.addEventListener("click", closeModal);
+            if (modal) {
+                modal.addEventListener("click", (e) => {
+                    if (e.target === modal) closeModal();
+                });
+            }
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") closeModal();
+            });
+        });
+
+        // Graceful handler when local screenshot files haven't been dropped into images/ yet
+        function handleMissingImg(imgEl) {
+            imgEl.style.display = "none";
+            const fallback = imgEl.parentElement.querySelector(".img-missing-box");
+            if (fallback) fallback.style.display = "block";
+        }
+    </script>
+</body>
+</html>

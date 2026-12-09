@@ -1,0 +1,3107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCS Series 7 — Analog Hydronic S3 Controller (Rev C1) Simulator</title>
+  <style>
+    :root {
+      --bg-page: #080a0f;
+      --bg-card: #10141d;
+      --bg-card-alt: #0b0e15;
+      --border-subtle: #1e2636;
+      --border-highlight: #334155;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --amber: #f59e0b;
+      --amber-light: #fcd34d;
+      --emerald: #10b981;
+      --emerald-light: #6ee7b7;
+      --sky: #0ea5e9;
+      --sky-light: #7dd3fc;
+      --red: #ef4444;
+      --red-light: #fca5a5;
+      --orange: #f97316;
+      --heat-opacity: 0;
+      --heat-spread: 95px;
+      --vent-opacity: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* ====================================================================== */
+    /* 1. DYNAMIC SCREEN-EDGE THERMAL & AIRFLOW VIGNETTES                     */
+    /* ====================================================================== */
+    #thermal-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      opacity: var(--heat-opacity);
+      transition: opacity 0.35s ease;
+      background: radial-gradient(
+        circle at 50% 50%,
+        rgba(0, 0, 0, 0) 54%,
+        rgba(245, 158, 11, 0.16) 78%,
+        rgba(239, 68, 68, 0.46) 94%,
+        rgba(220, 38, 38, 0.68) 100%
+      );
+      box-shadow:
+        inset 0 0 var(--heat-spread) rgba(239, 68, 68, 0.55),
+        inset 0 0 calc(var(--heat-spread) * 1.65) rgba(245, 158, 11, 0.28);
+      animation: vignettePulse 3s ease-in-out infinite;
+    }
+
+    #airflow-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 89;
+      opacity: var(--vent-opacity);
+      transition: opacity 0.35s ease;
+      background: radial-gradient(
+        circle at 50% 50%,
+        rgba(0, 0, 0, 0) 58%,
+        rgba(14, 165, 233, 0.14) 82%,
+        rgba(56, 189, 248, 0.38) 96%,
+        rgba(14, 165, 233, 0.54) 100%
+      );
+      box-shadow:
+        inset 0 0 95px rgba(56, 189, 248, 0.42),
+        inset 0 0 150px rgba(14, 165, 233, 0.2);
+      animation: vignettePulse 2.6s ease-in-out infinite;
+    }
+
+    @keyframes vignettePulse {
+      0%, 100% { filter: brightness(0.94); }
+      50% { filter: brightness(1.14); }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.88); }
+    }
+
+    /* ====================================================================== */
+    /* 2. TOP EXECUTIVE HEADER BAR                                            */
+    /* ====================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(8, 10, 15, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #f59e0b 0%, #dc2626 100%);
+      color: #090b10;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    .pill-verified {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--emerald-light);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: #0c1018;
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .seg-btn {
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: #ffffff;
+    }
+
+    .seg-btn.active-amber {
+      background: var(--amber);
+      color: #090b10;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.28);
+    }
+
+    .seg-btn.active-slate {
+      background: #222b3d;
+      color: #ffffff;
+    }
+
+    .hdr-btn {
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: #111622;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .hdr-btn:hover {
+      background: #192132;
+      border-color: var(--border-highlight);
+    }
+
+    .hdr-btn-flip {
+      color: var(--amber-light);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .hdr-btn-portal {
+      background: rgba(14, 165, 233, 0.14);
+      border-color: rgba(56, 189, 248, 0.42);
+      color: var(--sky-light);
+    }
+
+    .hdr-btn-portal:hover {
+      background: rgba(14, 165, 233, 0.24);
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #38bdf8;
+      animation: pulseDot 1.6s infinite;
+    }
+
+    /* ====================================================================== */
+    /* 3. MAIN WORKSPACE LAYOUT                                               */
+    /* ====================================================================== */
+    .workspace {
+      max-width: 1460px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 18px 36px;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 1060px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .left-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .stage-statusbar {
+      width: 100%;
+      max-width: 384px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .state-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      background: #101520;
+      border: 1px solid var(--border-subtle);
+      color: var(--emerald-light);
+      letter-spacing: 0.02em;
+    }
+
+    /* ====================================================================== */
+    /* 4. BRUSHED BLACK ANODIZED ALUMINUM FACEPLATE (3.50" x 4.75")           */
+    /* ====================================================================== */
+    .brushed-plate {
+      position: relative;
+      width: 374px;
+      height: 508px;
+      border-radius: 18px;
+      padding: 24px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-color: #16181e;
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.024) 0px,
+          rgba(255, 255, 255, 0.024) 1px,
+          rgba(0, 0, 0, 0.065) 1px,
+          rgba(0, 0, 0, 0.065) 2px,
+          rgba(255, 255, 255, 0.012) 2px,
+          rgba(255, 255, 255, 0.012) 4px
+        ),
+        linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.36) 55%, rgba(255, 255, 255, 0.03) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow:
+        0 28px 60px -12px rgba(0, 0, 0, 0.88),
+        inset 0 1px 1px rgba(255, 255, 255, 0.18),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.8);
+    }
+
+    @media (max-width: 420px) {
+      .brushed-plate {
+        width: 342px;
+        height: 468px;
+        padding: 20px 14px 16px;
+      }
+    }
+
+    .corner-screw {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2a2f3a 0%, #0d1016 75%);
+      border: 1px solid #06070a;
+      box-shadow:
+        inset 0 2px 3px rgba(0, 0, 0, 0.9),
+        0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .corner-screw::after {
+      content: "";
+      position: absolute;
+      top: 7px;
+      left: 3px;
+      right: 3px;
+      height: 1.5px;
+      background: rgba(0, 0, 0, 0.75);
+      transform: rotate(-28deg);
+    }
+    .screw-tl { top: 13px; left: 13px; }
+    .screw-tr { top: 13px; right: 13px; }
+    .screw-bl { bottom: 13px; left: 13px; }
+    .screw-br { bottom: 13px; right: 13px; }
+
+    .laser-etch {
+      color: #e8ecf2;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.9);
+      letter-spacing: 0.08em;
+    }
+
+    /* Top Row: 3 Vertical Rocker Switch Slots */
+    .rocker-row {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: start;
+      gap: 4px;
+    }
+
+    .rocker-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .rocker-title {
+      font-size: 10px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .rocker-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .rocker-side-labels {
+      position: absolute;
+      right: 100%;
+      top: 0;
+      bottom: 0;
+      margin-right: 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 7px 0;
+      text-align: right;
+    }
+
+    .side-lbl-btn {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #d8dee9;
+      letter-spacing: 0.05em;
+      padding: 2px 3px;
+      border-radius: 3px;
+      white-space: nowrap;
+      transition: color 0.12s ease, background 0.12s ease;
+    }
+
+    .side-lbl-btn:hover {
+      color: var(--amber-light);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .side-lbl-btn.active-lbl {
+      color: var(--amber-light);
+      text-shadow: 0 0 6px rgba(245, 158, 11, 0.45);
+    }
+
+    .rocker-bezel {
+      width: 54px;
+      height: 88px;
+      border-radius: 6px;
+      padding: 5px;
+      background: linear-gradient(180deg, #0a0c10 0%, #1b1f27 100%);
+      box-shadow:
+        0 4px 8px rgba(0, 0, 0, 0.85),
+        inset 0 1px 1px rgba(255, 255, 255, 0.08),
+        0 0 0 2px #08090c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rocker-actuator {
+      width: 100%;
+      height: 100%;
+      border-radius: 4px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .rocker-up {
+      background: linear-gradient(180deg, #191c24 0%, #2a303d 55%, #3a4152 100%);
+      box-shadow:
+        inset 0 6px 9px rgba(0, 0, 0, 0.7),
+        inset 0 -2px 2px rgba(255, 255, 255, 0.16),
+        0 5px 8px rgba(0, 0, 0, 0.75);
+      transform: perspective(200px) rotateX(12deg);
+    }
+
+    .rocker-center {
+      background: linear-gradient(180deg, #2a303c 0%, #222630 50%, #2a303c 100%);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.14),
+        0 3px 6px rgba(0, 0, 0, 0.75);
+      transform: perspective(200px) rotateX(0deg);
+    }
+
+    .rocker-down {
+      background: linear-gradient(180deg, #3a4152 0%, #2a303d 45%, #181b22 100%);
+      box-shadow:
+        inset 0 2px 2px rgba(255, 255, 255, 0.16),
+        inset 0 -6px 9px rgba(0, 0, 0, 0.72),
+        0 -2px 6px rgba(0, 0, 0, 0.65);
+      transform: perspective(200px) rotateX(-12deg);
+    }
+
+    .rocker-zone-btn {
+      width: 100%;
+      height: 33.33%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rocker-zone-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .grip-rib {
+      width: 16px;
+      height: 2px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .rocker-led-lens {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #361705;
+      border: 1px solid rgba(0, 0, 0, 0.8);
+      margin: 10px auto 0;
+      transition: background-color 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .rocker-sub {
+      font-size: 8.5px;
+      font-weight: 700;
+      margin-top: 6px;
+      opacity: 0.68;
+      text-align: center;
+    }
+
+    /* Middle Row: Machined Pointer Knobs + Recessed STATUS Pinhole */
+    .dials-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+      margin-top: 4px;
+    }
+
+    .dial-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .dial-stage {
+      position: relative;
+      width: 126px;
+      height: 126px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dial-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .dial-preset-btn {
+      position: absolute;
+      font-size: 9px;
+      font-weight: 800;
+      color: #e2e8f0;
+      padding: 2px 4px;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+      transition: all 0.12s ease;
+      z-index: 5;
+    }
+
+    .dial-preset-btn:hover {
+      color: #090b10;
+      background: var(--amber-light);
+    }
+
+    .machined-knob {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        #1e222a, #353b48, #191c23, #2f3441,
+        #1b1e25, #383e4c, #1c2028, #1e222a
+      );
+      box-shadow:
+        0 10px 18px rgba(0, 0, 0, 0.88),
+        0 2px 4px rgba(0, 0, 0, 0.75),
+        0 0 0 3px #101217,
+        inset 0 1px 2px rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+      z-index: 4;
+    }
+
+    .machined-knob:active {
+      cursor: grabbing;
+    }
+
+    .knob-rotator {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .knob-cap {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #343946 0%, #171a21 72%, #0f1117 100%);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);
+      position: relative;
+    }
+
+    .knob-pointer {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 3.5px;
+      height: 18px;
+      border-radius: 99px;
+      background: #ffffff;
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.75);
+    }
+
+    .dial-title {
+      font-size: 11px;
+      font-weight: 800;
+      margin-top: -2px;
+    }
+
+    .dial-readout {
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 3px;
+      color: var(--amber-light);
+    }
+
+    /* Recessed STATUS Pinhole */
+    .status-pinhole-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: -12px;
+    }
+
+    .status-bezel {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #07080b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        inset 0 2px 4px rgba(0, 0, 0, 0.95),
+        0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    .status-led-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(69, 26, 3, 0.55);
+      transition: background-color 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    /* Bottom Laser-Etched Branding */
+    .plate-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 2px;
+    }
+
+    .stair-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+      margin-bottom: 4px;
+      opacity: 0.92;
+    }
+
+    .bar-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .bar-seg {
+      height: 2.5px;
+      background: #e5e7eb;
+      transform: skewX(-16deg);
+    }
+
+    /* ====================================================================== */
+    /* 5. INTERACTIVE REAR REV C1 MATTE-BLACK 2oz PCB                         */
+    /* ====================================================================== */
+    .matte-pcb {
+      position: relative;
+      width: 312px;
+      height: 436px;
+      border-radius: 9px;
+      padding: 14px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-color: #101715;
+      background-image:
+        radial-gradient(rgba(52, 211, 153, 0.1) 1px, transparent 1px),
+        linear-gradient(160deg, #151e1b 0%, #0b100e 100%);
+      background-size: 10px 10px, 100% 100%;
+      border: 1.5px solid rgba(52, 211, 153, 0.28);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.88);
+    }
+
+    .pem-standoff {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #111 32%, #d97706 36%, #fbbf24 72%, #92400e 100%);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+    }
+
+    .pcb-chip-btn {
+      padding: 6px;
+      border-radius: 6px;
+      text-align: left;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.78);
+      transition: all 0.14s ease;
+    }
+
+    .pcb-chip-btn:hover {
+      border-color: var(--amber-light);
+      transform: translateY(-1px);
+    }
+
+    .conn-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+
+    .conn-box {
+      padding: 5px 2px;
+      border-radius: 5px;
+      background: #090c10;
+      border: 1px solid #334155;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .conn-box.energized {
+      border-color: var(--emerald);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.32);
+      background: rgba(6, 78, 59, 0.45);
+    }
+
+    .conn-box.energized-amber {
+      border-color: var(--amber);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.35);
+      background: rgba(120, 53, 15, 0.45);
+    }
+
+    /* ====================================================================== */
+    /* 6. RIGHT STAGE: TELEMETRY, 10 kHz OSCILLOSCOPE & TORTURE-TEST LAB      */
+    /* ====================================================================== */
+    .right-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 15px;
+      padding: 16px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-hdr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .thermal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .thermal-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sub-card {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 12px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: #1b2230;
+      border-radius: 99px;
+      overflow: hidden;
+      position: relative;
+      margin: 8px 0 6px;
+    }
+
+    .progress-fill-cabin {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8 0%, #10b981 55%, #f59e0b 100%);
+      transition: width 0.18s ease;
+    }
+
+    .progress-fill-glycol {
+      height: 100%;
+      background: linear-gradient(90deg, #0ea5e9 0%, #f59e0b 60%, #ef4444 100%);
+      transition: width 0.18s ease;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 860px) {
+      .telemetry-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .tel-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .tel-val {
+      font-size: 17px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .tel-note {
+      font-size: 10.5px;
+      color: var(--text-dim);
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+
+    /* 10 kHz PWM Oscilloscope Row */
+    .scope-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 780px) {
+      .scope-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Fault & Scenario Injection Grid */
+    .fault-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .fault-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .fault-btn {
+      background: var(--bg-card-alt);
+      border: 1px solid #263044;
+      border-radius: 11px;
+      padding: 11px 12px;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.15s ease;
+    }
+
+    .fault-btn:hover {
+      border-color: #475569;
+      background: #101521;
+    }
+
+    .fault-btn.active-red {
+      border: 1.5px solid var(--red);
+      background: rgba(127, 29, 29, 0.26);
+    }
+
+    .fault-btn.active-amber {
+      border: 1.5px solid var(--amber);
+      background: rgba(120, 53, 15, 0.26);
+    }
+
+    .fault-btn.active-sky {
+      border: 1.5px solid var(--sky);
+      background: rgba(12, 74, 110, 0.28);
+    }
+
+    .fault-btn.active-emerald {
+      border: 1.5px solid var(--emerald);
+      background: rgba(6, 78, 59, 0.28);
+    }
+
+    .status-tag {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: #1b2333;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .narrative-bar {
+      margin-top: 12px;
+      padding: 10px 13px;
+      border-radius: 10px;
+      background: #090c12;
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.45;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ====================================================================== */
+    /* 7. SLIDE-OVER SMARTPHONE OFFLINE WI-FI CAPTIVE PORTAL (192.168.4.1)    */
+    /* ====================================================================== */
+    .portal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 95;
+      display: none;
+    }
+
+    .portal-backdrop.open {
+      display: block;
+    }
+
+    .portal-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 420px;
+      background: #090c12;
+      border-left: 1px solid var(--border-subtle);
+      z-index: 96;
+      transform: translateX(100%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -20px 0 50px rgba(0, 0, 0, 0.85);
+    }
+
+    .portal-drawer.open {
+      transform: translateX(0);
+    }
+
+    .opt-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .opt-btn {
+      padding: 7px 4px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #0b0f17;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+    }
+
+    .opt-btn.selected {
+      background: var(--amber);
+      color: #090b10;
+      border-color: var(--amber);
+    }
+
+    /* Toast */
+    #app-toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      padding: 9px 16px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FULL-SCREEN BREATHING THERMAL & AIRFLOW VIGNETTES -->
+  <div id="thermal-vignette" aria-hidden="true"></div>
+  <div id="airflow-vignette" aria-hidden="true"></div>
+
+  <!-- TOP EXECUTIVE BAR -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-cluster">
+        <div class="brand-badge">MCS</div>
+        <div>
+          <div class="brand-title-row">
+            <span class="brand-title">MCS Series 7 — Analog Hydronic S3 Controller</span>
+            <span class="pill-verified mono">REV C1 SIM-VERIFIED</span>
+          </div>
+          <div class="brand-sub">Mobile Comfort / Rixens Enterprises Inc. • 1 Universal 2oz PCB • 0.00 mA Off-Draw • TLC555 + 2:1 MUX Takeover</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- SKU A vs SKU B Selector -->
+        <div class="seg-group" role="group" aria-label="SKU Selector">
+          <button type="button" id="btn-sku-std" class="seg-btn active-amber">SKU A: 2-Switch Std</button>
+          <button type="button" id="btn-sku-dual" class="seg-btn">SKU B: 3-Switch Dual</button>
+        </div>
+
+        <!-- 1x vs 30x Speed Selector (Default 30x ON) -->
+        <div class="seg-group" role="group" aria-label="Simulation Speed">
+          <button type="button" id="btn-speed-1x" class="seg-btn">1× Real</button>
+          <button type="button" id="btn-speed-30x" class="seg-btn active-amber">30× Fast</button>
+        </div>
+
+        <!-- Flip Front / Rear PCB -->
+        <button type="button" id="btn-flip-board" class="hdr-btn hdr-btn-flip">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/>
+            <path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>
+          </svg>
+          <span id="lbl-flip-board">Rear Rev C1 PCB</span>
+        </button>
+
+        <!-- Sound Toggle -->
+        <button type="button" id="btn-audio" class="hdr-btn" title="Toggle Mechanical Switch Clicks">
+          <span id="lbl-audio">Clicks: ON</span>
+        </button>
+
+        <!-- Direct Wi-Fi Portal Button -->
+        <button type="button" id="btn-open-portal" class="hdr-btn hdr-btn-portal">
+          <span class="live-dot"></span>
+          <span>Wi-Fi Portal (192.168.4.1)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="workspace">
+
+    <!-- ================================================================== -->
+    <!-- LEFT COLUMN: FRONT BRUSHED FACEPLATE & REAR REV C1 MATTE-BLACK PCB -->
+    <!-- ================================================================== -->
+    <section class="left-stage">
+      <div class="stage-statusbar">
+        <span id="badge-system-state" class="state-pill mono">0.00 mA HARD AIR-GAP OFF</span>
+        <span id="badge-sim-clock" class="mono" style="font-size:11px; color:var(--text-muted);">00:00 sim</span>
+      </div>
+
+      <!-- 1. FRONT BRUSHED ALUMINUM FACEPLATE -->
+      <div id="view-front-plate">
+        <div class="brushed-plate">
+          <div class="corner-screw screw-tl"></div>
+          <div class="corner-screw screw-tr"></div>
+          <div class="corner-screw screw-bl"></div>
+          <div class="corner-screw screw-br"></div>
+
+          <!-- TOP ROW: VERTICAL ROCKERS -->
+          <div class="rocker-row">
+
+            <!-- SW1: HOT WATER (Latching ON/OFF) -->
+            <div class="rocker-col">
+              <span class="laser-etch rocker-title">HOT WATER</span>
+              <div class="rocker-wrap">
+                <div class="rocker-side-labels">
+                  <button type="button" id="lbl-hw-on" class="side-lbl-btn">ON—</button>
+                  <button type="button" id="lbl-hw-off" class="side-lbl-btn active-lbl">OFF—</button>
+                </div>
+                <div class="rocker-bezel">
+                  <div id="act-hotwater" class="rocker-actuator rocker-down" role="switch" aria-checked="false" tabindex="0" title="Click to toggle HOT WATER constant glycol loop">
+                    <div id="led-hotwater" class="rocker-led-lens"></div>
+                    <div style="margin-bottom:12px; display:flex; justify-content:center;">
+                      <span class="grip-rib"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <span id="sub-hotwater" class="laser-etch rocker-sub">CONSTANT LOOP</span>
+            </div>
+
+            <!-- SW3: SOURCE (ELEC / FURN / BOOST — SKU B Only) -->
+            <div id="col-sw3-populated" class="rocker-col hidden">
+              <span class="laser-etch rocker-title">SOURCE</span>
+              <div class="rocker-wrap">
+                <div class="rocker-side-labels">
+                  <button type="button" id="lbl-src-elec" class="side-lbl-btn">ELEC—</button>
+                  <button type="button" id="lbl-src-furn" class="side-lbl-btn active-lbl">FURN—</button>
+                  <button type="button" id="lbl-src-boost" class="side-lbl-btn">BOOST—</button>
+                </div>
+                <div class="rocker-bezel">
+                  <div id="act-source" class="rocker-actuator rocker-center">
+                    <button type="button" id="zone-src-elec" class="rocker-zone-btn" title="ELEC (120V Shore + Hardware Q12 Burner Lockout)"><span class="grip-rib"></span></button>
+                    <button type="button" id="zone-src-furn" class="rocker-zone-btn" title="FURN (Hydronic S3 Burner)"><span class="grip-rib" style="width:11px;"></span></button>
+                    <button type="button" id="zone-src-boost" class="rocker-zone-btn" title="BOOST (Furnace + Electric ~22,000+ BTU/hr)"><span class="grip-rib"></span></button>
+                  </div>
+                </div>
+              </div>
+              <span class="laser-etch rocker-sub">HEAT SOURCE</span>
+            </div>
+
+            <!-- Unpunched Aluminum Spacer when SKU A (2-Switch Standard) is selected -->
+            <div id="col-sw3-blank" class="rocker-col" style="height:118px; justify-content:center;">
+              <!-- Clean brushed sheet metal -->
+            </div>
+
+            <!-- SW2: CABIN AIR (HEAT / OFF / VENT) -->
+            <div class="rocker-col">
+              <span class="laser-etch rocker-title">CABIN AIR</span>
+              <div class="rocker-wrap">
+                <div class="rocker-side-labels">
+                  <button type="button" id="lbl-cab-heat" class="side-lbl-btn">HEAT—</button>
+                  <button type="button" id="lbl-cab-off" class="side-lbl-btn active-lbl">OFF—</button>
+                  <button type="button" id="lbl-cab-vent" class="side-lbl-btn">VENT—</button>
+                </div>
+                <div class="rocker-bezel">
+                  <div id="act-cabin" class="rocker-actuator rocker-center">
+                    <button type="button" id="zone-cab-heat" class="rocker-zone-btn" title="CABIN AIR: HEAT (Thermostat Cycling + 0-Fuel Standby)"><span class="grip-rib"></span></button>
+                    <button type="button" id="zone-cab-off" class="rocker-zone-btn" title="CABIN AIR: OFF"><span class="grip-rib" style="width:11px;"></span></button>
+                    <button type="button" id="zone-cab-vent" class="rocker-zone-btn" title="CABIN AIR: VENT (Flip 3x within 4s for Wi-Fi Portal)"><span class="grip-rib"></span></button>
+                  </div>
+                </div>
+              </div>
+              <span class="laser-etch rocker-sub">3× VENT = DIAG</span>
+            </div>
+
+          </div>
+
+          <!-- MIDDLE ROW: MACHINED POINTER KNOBS & FLUSH STATUS PINHOLE LED -->
+          <div class="dials-row">
+
+            <!-- RV1: TEMP DIAL -->
+            <div class="dial-col">
+              <div class="dial-stage">
+                <svg viewBox="0 0 126 126" class="dial-svg">
+                  <path d="M 27 97 A 49 49 0 1 1 99 97" fill="none" stroke="#e5e7eb" stroke-width="1.4" stroke-opacity="0.75"/>
+                  <g stroke="#e5e7eb" stroke-width="1.5" stroke-opacity="0.85">
+                    <line x1="27" y1="97" x2="22" y2="102" />
+                    <line x1="15" y1="70" x2="9" y2="71" />
+                    <line x1="22" y1="40" x2="16" y2="36" />
+                    <line x1="43" y1="18" x2="40" y2="12" />
+                    <line x1="63" y1="13" x2="63" y2="6" stroke-width="2.1" />
+                    <line x1="83" y1="18" x2="86" y2="12" />
+                    <line x1="104" y1="40" x2="110" y2="36" />
+                    <line x1="111" y1="70" x2="117" y2="71" />
+                    <line x1="99" y1="97" x2="104" y2="102" />
+                  </g>
+                </svg>
+                <!-- Clickable Scale Presets around TEMP Dial -->
+                <button type="button" class="dial-preset-btn" data-temp-preset="0.0" style="bottom:3px; left:8px;" title="40°F Trailhead Freeze-Guard">40°</button>
+                <button type="button" class="dial-preset-btn" data-temp-preset="0.52" style="top:10px; left:6px;" title="65°F Cabin Setpoint">65°</button>
+                <button type="button" class="dial-preset-btn" data-temp-preset="0.74" style="top:10px; right:6px;" title="75°F Cabin Setpoint">75°</button>
+                <button type="button" class="dial-preset-btn" data-temp-preset="1.0" style="bottom:3px; right:4px;" title="MAX 90°F Manual Override">MAX</button>
+
+                <div id="knob-temp" class="machined-knob" role="slider" aria-label="Temperature Knob" tabindex="0">
+                  <div id="rot-temp" class="knob-rotator" style="transform: rotate(29deg);">
+                    <div class="knob-cap"><div class="knob-pointer"></div></div>
+                  </div>
+                </div>
+              </div>
+              <span class="laser-etch dial-title">TEMP</span>
+              <span id="readout-temp" class="mono dial-readout">68°F Setpoint</span>
+            </div>
+
+            <!-- CENTER FLUSH STATUS PINHOLE LED (LED1) -->
+            <div class="status-pinhole-col">
+              <div class="status-bezel">
+                <div id="led-status" class="status-led-dot"></div>
+              </div>
+              <span class="laser-etch" style="font-size:8.5px; font-weight:800; margin-top:6px;">STATUS</span>
+            </div>
+
+            <!-- RV2: FAN DIAL WITH CCW AUTO CLICK-DETENT -->
+            <div class="dial-col">
+              <div class="dial-stage">
+                <svg viewBox="0 0 126 126" class="dial-svg">
+                  <circle cx="27" cy="97" r="3.4" fill="#f59e0b" />
+                  <path d="M 19 78 A 49 49 0 1 1 99 97" fill="none" stroke="#e5e7eb" stroke-width="1.4" stroke-opacity="0.75"/>
+                  <g stroke="#e5e7eb" stroke-width="1.5" stroke-opacity="0.85">
+                    <line x1="15" y1="70" x2="9" y2="71" />
+                    <line x1="22" y1="40" x2="16" y2="36" />
+                    <line x1="43" y1="18" x2="40" y2="12" />
+                    <line x1="63" y1="13" x2="63" y2="6" stroke-width="2.1" />
+                    <line x1="83" y1="18" x2="86" y2="12" />
+                    <line x1="104" y1="40" x2="110" y2="36" />
+                    <line x1="111" y1="70" x2="117" y2="71" />
+                    <line x1="99" y1="97" x2="104" y2="102" />
+                  </g>
+                </svg>
+                <!-- Clickable Scale Presets around FAN Dial -->
+                <button type="button" class="dial-preset-btn" data-fan-preset="0.0" style="bottom:3px; left:2px; color:#fbbf24;" title="Snap into CCW AUTO Click-Detent">AUTO</button>
+                <button type="button" class="dial-preset-btn" data-fan-preset="0.22" style="top:12px; left:5px;" title="Manual Low Speed">LOW</button>
+                <button type="button" class="dial-preset-btn" data-fan-preset="0.56" style="top:0px; left:46px;" title="Manual Medium Speed">MED</button>
+                <button type="button" class="dial-preset-btn" data-fan-preset="1.0" style="bottom:3px; right:2px;" title="Manual 100% High Speed">HIGH</button>
+
+                <div id="knob-fan" class="machined-knob" role="slider" aria-label="Fan Speed Knob" tabindex="0">
+                  <div id="rot-fan" class="knob-rotator" style="transform: rotate(-135deg);">
+                    <div class="knob-cap"><div class="knob-pointer"></div></div>
+                  </div>
+                </div>
+              </div>
+              <span class="laser-etch dial-title">FAN</span>
+              <span id="readout-fan" class="mono dial-readout" style="color:var(--emerald-light);">AUTO • DETENT</span>
+            </div>
+
+          </div>
+
+          <!-- BOTTOM LASER-ETCHED MOBILE COMFORT / RIXENS BRANDING -->
+          <div class="plate-footer">
+            <div class="stair-bars">
+              <div class="bar-stack">
+                <span class="bar-seg" style="width:13px;"></span>
+                <span class="bar-seg" style="width:13px;"></span>
+              </div>
+              <div class="bar-stack">
+                <span class="bar-seg" style="width:15px;"></span>
+                <span class="bar-seg" style="width:15px;"></span>
+                <span class="bar-seg" style="width:15px;"></span>
+              </div>
+              <div class="bar-stack">
+                <span class="bar-seg" style="width:16px;"></span>
+                <span class="bar-seg" style="width:16px;"></span>
+                <span class="bar-seg" style="width:16px;"></span>
+                <span class="bar-seg" style="width:16px;"></span>
+              </div>
+              <div class="bar-stack">
+                <span class="bar-seg" style="width:19px;"></span>
+                <span class="bar-seg" style="width:19px;"></span>
+                <span class="bar-seg" style="width:19px;"></span>
+                <span class="bar-seg" style="width:19px;"></span>
+                <span class="bar-seg" style="width:19px;"></span>
+              </div>
+            </div>
+            <div class="laser-etch" style="font-size:12px; font-weight:800; letter-spacing:0.15em; border-bottom:1px solid rgba(226,232,240,0.55); padding:0 8px 2px;">
+              Mobile Comfort
+            </div>
+            <div class="laser-etch" style="font-size:10px; font-weight:700; margin-top:5px; opacity:0.9;">
+              Rixens Enterprises Inc.
+            </div>
+            <div id="lbl-plate-sku" class="laser-etch" style="font-size:8.5px; letter-spacing:0.16em; margin-top:2px; opacity:0.7;">
+              SERIES 7 • STANDARD EDITION
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. REAR REV C1 MATTE-BLACK 2oz PCB VIEW -->
+      <div id="view-rear-pcb" class="hidden">
+        <div class="brushed-plate" style="align-items:center; justify-content:center; padding:18px;">
+          <!-- Top Antenna Keepout Relief Cutout -->
+          <div style="position:absolute; top:0; left:50%; transform:translateX(-50%); width:116px; height:22px; background:#080a0f; border:1px solid rgba(255,255,255,0.12); border-top:none; border-radius:0 0 7px 7px;"></div>
+
+          <div class="matte-pcb">
+            <div class="pem-standoff" style="top:10px; left:10px;"></div>
+            <div class="pem-standoff" style="top:10px; right:10px;"></div>
+            <div class="pem-standoff" style="bottom:56px; left:10px;"></div>
+            <div class="pem-standoff" style="bottom:56px; right:10px;"></div>
+
+            <!-- Overhanging U1 ESP32-S3-MINI-1-N8 -->
+            <div style="display:flex; flex-direction:column; align-items:center; margin-top:-28px;">
+              <button type="button" class="pcb-inspect-trigger" data-part="esp32" style="display:flex; flex-direction:column; align-items:center;">
+                <div class="mono" style="width:76px; height:18px; background:#1c2923; border:1px solid #f59e0b; border-radius:4px 4px 0 0; font-size:8px; font-weight:800; color:#fcd34d; display:flex; align-items:center; justify-content:center;">
+                  2.4G KEEPOUT
+                </div>
+                <div style="width:82px; height:52px; background:linear-gradient(135deg,#cbd5e1,#64748b); border:1px solid #fff; border-radius:3px; color:#090b10; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:3px;">
+                  <span class="mono" style="font-size:8.5px; font-weight:800;">U1: ESP32-S3</span>
+                  <span class="mono" style="font-size:7px; font-weight:700;">MINI-1-N8 (8MB)</span>
+                  <span id="pcb-u1-badge" class="mono" style="margin-top:3px; padding:1px 5px; border-radius:3px; background:#064e3b; color:#a7f3d0; font-size:7px; font-weight:800;">CORE1 RMT OK</span>
+                </div>
+              </button>
+            </div>
+
+            <!-- Right-Edge USB-C & Clickable 2-Pole DIP Switch -->
+            <button type="button" class="pcb-inspect-trigger mono" data-part="usbc" title="Direct Bench USB-C Flashing via U6 ME6211 LDO" style="position:absolute; top:54px; right:-5px; width:34px; height:26px; background:linear-gradient(90deg,#94a3b8,#e2e8f0); color:#090b10; border-radius:4px 0 0 4px; border:1px solid #475569; font-size:7.5px; font-weight:800;">
+              USB-C
+            </button>
+
+            <div style="position:absolute; top:166px; right:8px; background:#b91c1c; border:1px solid #fca5a5; border-radius:4px; padding:4px; display:flex; flex-direction:column; gap:3px; align-items:center;">
+              <span class="mono" style="font-size:7px; font-weight:800; color:#fff;">SW_DIP</span>
+              <button type="button" id="btn-dip-zone" class="mono" style="font-size:7px; font-weight:800; padding:2px 4px; border-radius:2px; background:#111827; color:#fcd34d;">1: Z1</button>
+              <button type="button" id="btn-dip-term" class="mono" style="font-size:7px; font-weight:800; padding:2px 4px; border-radius:2px; background:#111827; color:#94a3b8;">2: OFF</button>
+            </div>
+
+            <!-- Rear of 3 Rocker Housings (Mirrored from Back: SW2 Left, SW3 Center, SW1 Right) -->
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:0 28px 0 10px; margin-top:4px;">
+              <div style="height:54px; border-radius:4px; background:#0b0f17; border:1px solid #334155; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                <span class="mono" style="font-size:7.5px; font-weight:800;">SW2 CABIN</span>
+                <span class="mono" style="font-size:6.5px; color:#64748b;">HEAT/OFF/VENT</span>
+              </div>
+              <div id="pcb-sw3-slot" style="height:54px; border-radius:4px; background:rgba(15,23,42,0.4); border:1px dashed rgba(245,158,11,0.5); display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                <span class="mono" style="font-size:7.5px; font-weight:800; color:#fcd34d;">SW3 SOURCE</span>
+                <span id="pcb-sw3-tag" class="mono" style="font-size:6.5px; color:#f59e0b;">DNP (0-JMP)</span>
+              </div>
+              <div style="height:54px; border-radius:4px; background:#0b0f17; border:1px solid #334155; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                <span class="mono" style="font-size:7.5px; font-weight:800;">SW1 HOT WTR</span>
+                <span class="mono" style="font-size:6.5px; color:#64748b;">Q10/Q11 LED</span>
+              </div>
+            </div>
+
+            <!-- Rev C1 Key Silicon Blocks (Clickable) -->
+            <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px; padding-right:24px;">
+              <button type="button" class="pcb-chip-btn pcb-inspect-trigger" data-part="555mux">
+                <div class="mono" style="font-size:8px; font-weight:800; color:var(--emerald-light);">U7 TLC555 + U8 + U4 MUX</div>
+                <div class="mono" style="font-size:7px; color:var(--text-muted);">R54 100k Wiper Isolator</div>
+                <div id="pcb-mux-state" class="mono" style="font-size:7px; font-weight:800; color:#34d399; margin-top:2px;">MUX S=1 (ESP32 IO14)</div>
+              </button>
+              <button type="button" class="pcb-chip-btn pcb-inspect-trigger" data-part="q12">
+                <div class="mono" style="font-size:8px; font-weight:800; color:var(--amber-light);">Q3 FAIL-ON S+ &amp; Q12 LOCK</div>
+                <div class="mono" style="font-size:7px; color:var(--text-muted);">TVS1 SMBJ15A (22.4V Clamp)</div>
+                <div id="pcb-q12-state" class="mono" style="font-size:7px; font-weight:800; color:#fcd34d; margin-top:2px;">Q12 OPEN (BURNER OK)</div>
+              </button>
+              <button type="button" class="pcb-chip-btn pcb-inspect-trigger" data-part="f2ptc">
+                <div class="mono" style="font-size:8px; font-weight:800; color:var(--sky-light);">F2: 2.0A 1812L200 PTC</div>
+                <div class="mono" style="font-size:7px; color:var(--text-muted);">2.2× D10/D11 SS34 Margin</div>
+              </button>
+              <button type="button" class="pcb-chip-btn pcb-inspect-trigger" data-part="r30ntc">
+                <div class="mono" style="font-size:8px; font-weight:800; color:#d8b4fe;">R30: 10k 1% + TCAN332G</div>
+                <div class="mono" style="font-size:7px; color:var(--text-muted);">15m Coach DHT22 &amp; 10K NTC</div>
+              </button>
+            </div>
+
+            <!-- Rear of 16mm Potentiometer Cans -->
+            <div style="display:flex; justify-content:space-around; align-items:center; padding:0 14px;">
+              <div style="width:46px; height:46px; border-radius:50%; background:linear-gradient(135deg,#e2e8f0,#64748b); color:#090b10; border:2px solid #334155; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                <span class="mono" style="font-size:7.5px; font-weight:800;">RV2 FAN</span>
+                <span class="mono" style="font-size:6px; font-weight:700;">DETENT</span>
+              </div>
+              <div style="text-align:center;">
+                <div class="mono" style="font-size:7.5px; font-weight:800; color:#6ee7b7;">REV C1 • 2oz Cu</div>
+                <div class="mono" style="font-size:6.5px; color:#94a3b8;">CONFORMAL COAT</div>
+              </div>
+              <div style="width:46px; height:46px; border-radius:50%; background:linear-gradient(135deg,#e2e8f0,#64748b); color:#090b10; border:2px solid #334155; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                <span class="mono" style="font-size:7.5px; font-weight:800;">RV1 TEMP</span>
+                <span class="mono" style="font-size:6px; font-weight:700;">10K LIN</span>
+              </div>
+            </div>
+
+            <!-- Bottom Row: 6 Rear Connectors J1..J6 (Light up live when energized!) -->
+            <div class="conn-grid">
+              <button type="button" id="pcb-j1" class="conn-box pcb-inspect-trigger" data-part="j1">
+                <div class="mono" style="font-size:7.5px; font-weight:800; color:#fff;">J1</div>
+                <div class="mono" style="font-size:6px; color:#94a3b8;">FURN 4P</div>
+              </button>
+              <button type="button" id="pcb-j2" class="conn-box pcb-inspect-trigger" data-part="j2">
+                <div class="mono" style="font-size:7.5px; font-weight:800; color:#fff;">J2</div>
+                <div class="mono" style="font-size:6px; color:#94a3b8;">PASS 6P</div>
+              </button>
+              <button type="button" id="pcb-j3" class="conn-box pcb-inspect-trigger energized" data-part="j3">
+                <div class="mono" style="font-size:7.5px; font-weight:800; color:#a7f3d0;">J3</div>
+                <div class="mono" style="font-size:6px; color:#6ee7b7;">12V/GND</div>
+              </button>
+              <button type="button" id="pcb-j4" class="conn-box pcb-inspect-trigger" data-part="j4">
+                <div class="mono" style="font-size:7.5px; font-weight:800; color:#bae6fd;">J4</div>
+                <div class="mono" style="font-size:6px; color:#7dd3fc;">FAN 3P</div>
+              </button>
+              <button type="button" id="pcb-j5" class="conn-box pcb-inspect-trigger" data-part="j5">
+                <div class="mono" style="font-size:7.5px; font-weight:800; color:#e9d5ff;">J5</div>
+                <div class="mono" style="font-size:6px; color:#d8b4fe;">TEMP 3P</div>
+              </button>
+              <button type="button" id="pcb-j6" class="conn-box pcb-inspect-trigger" data-part="j6" style="border-style:dashed;">
+                <div class="mono" style="font-size:7.5px; font-weight:800; color:#fde68a;">J6*</div>
+                <div class="mono" style="font-size:6px; color:#fcd34d;">ELEC 2P</div>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Context Callout Box Under Front/Rear Plate -->
+      <div style="width:100%; max-width:374px; margin-top:10px; padding:10px 12px; border-radius:11px; background:#0e121b; border:1px solid var(--border-subtle); font-size:11.5px; color:var(--text-muted); line-height:1.45;">
+        <div id="insp-heading" style="font-weight:700; color:var(--amber-light); margin-bottom:2px;">Interactive Pitch Tips</div>
+        <div id="insp-detail">Click rockers or text labels (<strong style="color:#fff;">HEAT / OFF / VENT</strong>), drag or click presets around <strong style="color:#fff;">TEMP</strong> &amp; <strong style="color:#fff;">FAN</strong>, or flip <strong style="color:#7dd3fc;">VENT 3×</strong> to launch the Wi-Fi portal.</div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- RIGHT COLUMN: LIVE TELEMETRY, 10 kHz PWM SCOPE & FAULT LAB         -->
+    <!-- ================================================================== -->
+    <section class="right-stage">
+
+      <!-- CARD 1: HYDRONIC LOOP & CABIN THERMAL PHYSICS -->
+      <div class="panel-card">
+        <div class="card-hdr">
+          <div>
+            <div class="card-title">
+              <span>Live Hydronic Glycol Loop &amp; Cabin Thermal Physics</span>
+            </div>
+            <div class="card-sub">At <strong style="color:var(--amber-light);">30× Fast-Forward</strong>, watch glycol clear the <strong style="color:#fff;">113°F (45°C)</strong> cold-draft fan gate in ~3s and enter <strong style="color:var(--emerald-light);">0-Fuel Standby</strong> at setpoint.</div>
+          </div>
+        </div>
+
+        <div class="thermal-grid">
+          <!-- Outside Rig Ambient Temp -->
+          <div class="sub-card">
+            <div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:6px;">
+              <span style="color:var(--text-muted); font-weight:600;">Outside Ambient</span>
+              <span id="lbl-outside-temp" class="mono" style="font-weight:800; color:var(--sky-light);">24°F (-4°C)</span>
+            </div>
+            <input id="slider-outside" type="range" min="0" max="85" step="1" value="24" />
+            <div class="mono" style="display:flex; justify-content:space-between; font-size:9.5px; color:var(--text-dim); margin-top:5px;">
+              <span>0°F Ski Lot</span>
+              <span>38°F Coast</span>
+              <span>85°F Summer</span>
+            </div>
+          </div>
+
+          <!-- Cabin Interior Temp -->
+          <div class="sub-card">
+            <div style="display:flex; justify-content:space-between; align-items:baseline;">
+              <span style="font-size:11.5px; color:var(--text-muted); font-weight:600;">Cabin Air (J5 10K)</span>
+              <span id="lbl-cabin-temp" class="mono" style="font-size:16px; font-weight:800; color:#fff;">54.0°F</span>
+            </div>
+            <div class="progress-track">
+              <div id="bar-cabin" class="progress-fill-cabin" style="width:54%;"></div>
+            </div>
+            <div id="note-cabin" style="font-size:10.5px; color:var(--text-muted);">Target: 68°F (0-Fuel Standby when satisfied)</div>
+          </div>
+
+          <!-- Hydronic Glycol Loop Temp -->
+          <div class="sub-card">
+            <div style="display:flex; justify-content:space-between; align-items:baseline;">
+              <span style="font-size:11.5px; color:var(--text-muted); font-weight:600;">S3 Glycol (500k CAN)</span>
+              <span id="lbl-glycol-temp" class="mono" style="font-size:16px; font-weight:800; color:var(--amber-light);">54°F (12°C)</span>
+            </div>
+            <div class="progress-track">
+              <!-- 113°F Cold-Draft Lockout Marker -->
+              <div title="113°F (45°C) Cold-Draft Fan Lockout Threshold" style="position:absolute; top:0; bottom:0; left:58%; width:2px; background:#ffffff; z-index:3;"></div>
+              <div id="bar-glycol" class="progress-fill-glycol" style="width:28%;"></div>
+            </div>
+            <div id="note-glycol" style="font-size:10.5px; color:var(--text-muted);">Cold-draft fan lockout &lt; 113°F (45°C)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 2: REAL-TIME HARDWARE BUSES & 10 kHz PWM OSCILLOSCOPE -->
+      <div class="panel-card">
+        <div class="telemetry-grid">
+          <div class="sub-card">
+            <div class="tel-label">12V Battery Current</div>
+            <div id="tel-amps" class="tel-val mono" style="color:var(--emerald-light);">0.00 mA</div>
+            <div id="tel-amps-note" class="tel-note">Hard mechanical air-gap OFF</div>
+          </div>
+
+          <div class="sub-card">
+            <div class="tel-label">S+ Burner Trigger (J1.3)</div>
+            <div id="tel-splus" class="tel-val mono" style="color:var(--text-muted);">0.0 V (OFF)</div>
+            <div id="tel-splus-note" class="tel-note">Q3 Fail-ON / Q12 Garage Lock</div>
+          </div>
+
+          <div class="sub-card">
+            <div class="tel-label">ELEC 12V Relay (J6)</div>
+            <div id="tel-elec" class="tel-val mono" style="color:var(--text-muted);">DNP (SKU A)</div>
+            <div id="tel-elec-note" class="tel-note">Fail-OFF CAN-pump interlocked</div>
+          </div>
+
+          <div class="sub-card">
+            <div class="tel-label">S3 Glycol Pump</div>
+            <div id="tel-pump" class="tel-val mono" style="color:var(--text-muted);">OFF (0 W)</div>
+            <div id="tel-pump-note" class="tel-note">S3 native / 500k CAN keepalive</div>
+          </div>
+        </div>
+
+        <!-- Live PWM MUX Path + Animated 10 kHz Oscilloscope -->
+        <div class="scope-grid">
+          <div class="sub-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;">
+              <span class="tel-label">Air Handler Speed (J4 • F2 2.0A PTC)</span>
+              <span id="badge-mux-path" class="mono" style="font-size:10px; font-weight:800; padding:3px 7px; border-radius:5px; background:rgba(16,185,129,0.15); color:var(--emerald-light); border:1px solid rgba(16,185,129,0.35);">
+                U4 MUX S=1 • ESP32-S3 IO14
+              </span>
+            </div>
+            <div style="margin-top:8px;">
+              <div id="tel-fan-pct" class="mono" style="font-size:21px; font-weight:800; color:#fff;">0.0% (0 RPM Cutoff)</div>
+              <div id="tel-fan-detail" class="tel-note" style="margin-top:4px;">Q2 cuts FANOUT_12V for true silent 0 RPM standby &amp; cold warmup</div>
+            </div>
+          </div>
+
+          <div class="sub-card" style="padding:9px 11px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+              <span class="mono" style="font-size:10px; font-weight:700; color:var(--text-muted);">J4.3 3.3V 10.00 kHz PUSH-PULL SCOPE</span>
+              <span id="lbl-scope-vpp" class="mono" style="font-size:10px; font-weight:700; color:var(--emerald-light);">0.0V IDLE</span>
+            </div>
+            <canvas id="pwm-scope-canvas" style="width:100%; height:62px; display:block; background:#06090e; border-radius:6px; border:1px solid #1e293b;"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 3: TORTURE-TEST & FIELD-SCENARIO INJECTION LAB -->
+      <div class="panel-card">
+        <div class="card-hdr">
+          <div>
+            <div class="card-title">Executive Torture-Test &amp; Field-Scenario Lab</div>
+            <div class="card-sub">Inject hardware failures and real camper scenarios—verify <strong style="color:#fff;">TLC555 manual knob takeover</strong> &amp; <strong style="color:#fff;">Closed-Garage Q12 safety</strong>.</div>
+          </div>
+          <button type="button" id="btn-reset-faults" class="hdr-btn" style="padding:5px 10px; font-size:11px;">Reset All</button>
+        </div>
+
+        <div class="fault-grid">
+          <!-- 1. Kill Microcontroller -->
+          <button type="button" id="btn-f-deadmcu" class="fault-btn">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:var(--red-light);">1. Kill Microcontroller (+3V3 Shorted 0V)</div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:3px; line-height:1.35;">
+                MUX switches to <strong>TLC555 in 13.1 ms</strong>—drag FAN knob live (14.7%–100%)! S+ fails ON unless <strong>SOURCE=ELEC</strong> (Q12 Garage Lock).
+              </div>
+            </div>
+            <span id="tag-f-deadmcu" class="status-tag mono">MCU OK</span>
+          </button>
+
+          <!-- 2. Unplug 120V Shore Power -->
+          <button type="button" id="btn-f-shore" class="fault-btn">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:var(--sky-light);">2. Unplug 120V Shore Pedestal Breaker</div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:3px; line-height:1.35;">
+                In <strong>ELEC</strong> mode, zero temp rise for 15m pauses CAN pump (saves <strong>31.9 Ah/day</strong>) &amp; slow-blinks STATUS.
+              </div>
+            </div>
+            <span id="tag-f-shore" class="status-tag mono">120V OK</span>
+          </button>
+
+          <!-- 3. Zone 2 Bedroom Calling Hot Water -->
+          <button type="button" id="btn-f-zone2" class="fault-btn">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:var(--amber-light);">3. Zone 2 (Bedroom) Calling HOT WATER</div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:3px; line-height:1.35;">
+                Energizes shared S+ bus while local switches are OFF → wakes MCU via D14 for <strong>STATUS dim double-blip</strong>.
+              </div>
+            </div>
+            <span id="tag-f-zone2" class="status-tag mono">Z2 IDLE</span>
+          </button>
+
+          <!-- 4. Inject S3 Burner Lockout 0x17 -->
+          <button type="button" id="btn-f-lockout" class="fault-btn">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:#fdba74;">4. Inject S3 Burner Lockout (0x17 Fuel Gel)</div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:3px; line-height:1.35;">
+                Simulates waxed-fuel flameout lockout. Flashes diagnostic code &amp; captures 60s Black-Box trace—unlock in Wi-Fi Portal!
+              </div>
+            </div>
+            <span id="tag-f-lockout" class="status-tag mono">NO FAULT</span>
+          </button>
+
+          <!-- 5. Engine Running (Highway Coolant Exchanger Hot) -->
+          <button type="button" id="btn-f-engine" class="fault-btn">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:var(--emerald-light);">5. Engine Running (Highway Heat Exchanger)</div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:3px; line-height:1.35;">
+                Heats primary engine loop to 175°F → switch CABIN AIR to <strong>VENT</strong> for CAN pump circulation &amp; free highway cabin heat!
+              </div>
+            </div>
+            <span id="tag-f-engine" class="status-tag mono">ENG OFF</span>
+          </button>
+
+          <!-- 6. Trigger Night Auto-Dim Now -->
+          <button type="button" id="btn-f-nightdim" class="fault-btn">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:#e9d5ff;">6. Trigger 60s Night LED Auto-Dim (15%)</div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:3px; line-height:1.35;">
+                Simulates 60s of cabin inactivity at 2 AM—smoothly PWM-dims HOT WATER &amp; STATUS LEDs so bunks stay dark.
+              </div>
+            </div>
+            <span id="tag-f-nightdim" class="status-tag mono">100% DAY</span>
+          </button>
+        </div>
+
+        <!-- Live Engineering Narrative -->
+        <div class="narrative-bar">
+          <span style="font-size:16px;">⚡</span>
+          <div id="live-narrative">
+            <strong>Ready to test:</strong> Click <strong>HEAT</strong> on the <strong>CABIN AIR</strong> rocker (top-right of faceplate) to wake the 3.3V buck from <strong>0.00 mA</strong>, fire the Hydronic S3, and watch the red thermal vignette bloom once glycol passes 113°F!
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ==================================================================== -->
+  <!-- SLIDE-OVER SMARTPHONE OFFLINE WI-FI CAPTIVE PORTAL (192.168.4.1)     -->
+  <!-- ==================================================================== -->
+  <div id="portal-backdrop" class="portal-backdrop"></div>
+  <aside id="portal-drawer" class="portal-drawer" aria-label="Offline Wi-Fi Diagnostic Portal">
+    <!-- Phone Header -->
+    <div style="padding:13px 16px; background:#101521; border-bottom:1px solid var(--border-subtle); display:flex; align-items:center; justify-content:space-between;">
+      <div style="display:flex; align-items:center; gap:9px;">
+        <span class="mono" style="font-size:10px; font-weight:800; padding:3px 7px; border-radius:5px; background:rgba(16,185,129,0.18); color:var(--emerald-light); border:1px solid rgba(16,185,129,0.38);">SoftAP</span>
+        <div>
+          <div id="portal-ssid-title" class="mono" style="font-size:12.5px; font-weight:800; color:#fff;">MCS-Diag-Zone1</div>
+          <div class="mono" style="font-size:10px; color:var(--text-muted);">http://192.168.4.1 • Offline Captive Portal</div>
+        </div>
+      </div>
+      <button type="button" id="btn-close-portal" style="width:28px; height:28px; border-radius:7px; background:#1e293b; color:#e2e8f0; font-weight:800;">✕</button>
+    </div>
+
+    <!-- Dead MCU Notice inside Portal -->
+    <div id="portal-dead-view" class="hidden" style="flex:1; padding:28px 20px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
+      <div style="font-size:34px; margin-bottom:10px;">📵</div>
+      <div style="font-size:15px; font-weight:800; color:#fff;">ESP32-S3 SoftAP Offline (Dead-MCU Fault Active)</div>
+      <p style="font-size:12px; color:var(--text-muted); margin-top:8px; line-height:1.5;">
+        You killed the microcontroller! Wi-Fi is unpowered, yet your <strong>TLC555 + 2:1 MUX</strong> hardware fallback keeps manual fan speeds and S+ emergency heat running on the front panel.
+      </p>
+      <button type="button" id="btn-restore-mcu-portal" style="margin-top:16px; padding:9px 16px; border-radius:8px; background:var(--emerald); color:#090b10; font-size:12px; font-weight:800;">
+        Restore ESP32-S3 Microcontroller
+      </button>
+    </div>
+
+    <!-- Healthy Active Portal Body -->
+    <div id="portal-live-view" style="flex:1; overflow-y:auto; padding:15px; display:flex; flex-direction:column; gap:13px;">
+
+      <!-- Plain-English CAN Status & 1-Tap Fault Unlock -->
+      <div id="portal-status-box" style="padding:13px; border-radius:11px; background:rgba(6,78,59,0.28); border:1px solid rgba(16,185,129,0.45);">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span id="portal-status-hdr" class="mono" style="font-size:11px; font-weight:800; color:var(--emerald-light);">● S3 CAN BUS: HEALTHY (500 kbps)</span>
+          <span id="portal-dip-badge" class="mono" style="font-size:10px; color:var(--text-muted);">ZONE 1 MASTER</span>
+        </div>
+        <p id="portal-status-msg" style="font-size:12px; color:#e2e8f0; margin-top:6px; line-height:1.45;">
+          No active S3 fault codes. Glow plug, fuel metering pump, and coolant delta-T operating normally.
+        </p>
+        <button type="button" id="btn-portal-unlock" class="hidden" style="margin-top:10px; width:100%; padding:9px; border-radius:8px; background:var(--amber); color:#090b10; font-size:12px; font-weight:800;">
+          🔓 Clear S3 Burner Lockout (0x17) Over CAN
+        </button>
+      </div>
+
+      <!-- Live S3 CAN Telemetry Grid -->
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:7px;">
+        <div class="sub-card" style="padding:9px;">
+          <div style="font-size:10px; color:var(--text-muted);">Panel / S3 Volts</div>
+          <div id="p-volts" class="mono" style="font-size:12.5px; font-weight:800; color:#fff; margin-top:3px;">13.4V / 13.2V</div>
+        </div>
+        <div class="sub-card" style="padding:9px;">
+          <div style="font-size:10px; color:var(--text-muted);">S3 Flame Temp</div>
+          <div id="p-flame" class="mono" style="font-size:12.5px; font-weight:800; color:var(--amber-light); margin-top:3px;">78°F</div>
+        </div>
+        <div class="sub-card" style="padding:9px;">
+          <div style="font-size:10px; color:var(--text-muted);">Glycol In / Out</div>
+          <div id="p-inout" class="mono" style="font-size:12.5px; font-weight:800; color:var(--sky-light); margin-top:3px;">54° / 54°F</div>
+        </div>
+      </div>
+
+      <!-- 60s Black-Box Flight Recorder Canvas -->
+      <div class="sub-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-size:11.5px; font-weight:700; color:#fff;">60s Black-Box Flight Recorder (8MB Flash)</span>
+          <span id="p-hours" class="mono" style="font-size:10.5px; color:var(--amber-light);">142.6 Burner hrs</span>
+        </div>
+        <canvas id="blackbox-canvas" style="width:100%; height:104px; display:block; background:#06080d; border-radius:6px; border:1px solid #1e293b;"></canvas>
+        <div class="mono" style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-muted); margin-top:5px;">
+          <span><span style="color:#f59e0b;">━━</span> Glycol (°F)</span>
+          <span><span style="color:#38bdf8;">━━</span> Cabin (°F)</span>
+          <span>1 Hz Ring Buffer</span>
+        </div>
+      </div>
+
+      <!-- NVS Settings: Hot Water Timer + Instant Expiry Simulator -->
+      <div class="sub-card" style="display:flex; flex-direction:column; gap:10px;">
+        <div style="font-size:12px; font-weight:700; color:#fff;">NVS Comfort &amp; Safety Settings</div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:5px;">
+            <span style="color:#cbd5e1;">Hot Water Rocker Auto-Shutoff Timer</span>
+            <span id="p-hw-timer-lbl" class="mono" style="color:var(--amber-light);">90 min</span>
+          </div>
+          <div class="opt-grid-4">
+            <button type="button" class="opt-btn hw-timer-opt" data-min="60">60m</button>
+            <button type="button" class="opt-btn hw-timer-opt selected" data-min="90">90m</button>
+            <button type="button" class="opt-btn hw-timer-opt" data-min="120">120m</button>
+            <button type="button" class="opt-btn hw-timer-opt" data-min="0">Cont.</button>
+          </div>
+          <button type="button" id="btn-sim-hw-expiry" style="margin-top:7px; width:100%; padding:7px; border-radius:7px; background:#192234; border:1px solid #334155; color:var(--amber-light); font-size:11px; font-weight:700;">
+            ⏱️ Simulate Hot Water Timer Expiry Now (LED Out + Standby)
+          </button>
+        </div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:5px;">
+            <span style="color:#cbd5e1;">Nighttime 60s LED Auto-Dim Level</span>
+            <span id="p-dim-lbl" class="mono" style="color:var(--amber-light);">15%</span>
+          </div>
+          <div class="opt-grid-4">
+            <button type="button" class="opt-btn dim-opt" data-dim="5">5%</button>
+            <button type="button" class="opt-btn dim-opt selected" data-dim="15">15%</button>
+            <button type="button" class="opt-btn dim-opt" data-dim="30">30%</button>
+            <button type="button" class="opt-btn dim-opt" data-dim="100">100%</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1-Tap Copy / Download Black-Box Diagnostic Log -->
+      <button type="button" id="btn-copy-log" style="padding:11px; border-radius:10px; background:var(--sky); color:#080a0f; font-size:12px; font-weight:800; text-align:center;">
+        📤 1-Tap Copy / Download 60s Black-Box Log for Rixens Support
+      </button>
+    </div>
+  </aside>
+
+  <!-- TOAST -->
+  <div id="app-toast">Notification</div>
+
+  <!-- ==================================================================== -->
+  <!-- ZERO-DEPENDENCY ES6 HARDWARE & THERMAL SIMULATION ENGINE             -->
+  <!-- ==================================================================== -->
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      // Null-safe DOM helper
+      const $ = (id) => document.getElementById(id);
+
+      // --- Tactile Web Audio Click Synthesizer ---
+      let audioCtx = null;
+      let audioEnabled = true;
+
+      function playClick(kind) {
+        if (!audioEnabled) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = kind === 'rocker' ? 'triangle' : 'sine';
+          const f0 = kind === 'rocker' ? 1200 : (kind === 'detent' ? 1750 : 820);
+          const f1 = kind === 'rocker' ? 185 : 310;
+          const dur = kind === 'rocker' ? 0.032 : 0.018;
+
+          osc.frequency.setValueAtTime(f0, now);
+          osc.frequency.exponentialRampToValueAtTime(f1, now + dur);
+          gain.gain.setValueAtTime(kind === 'tick' ? 0.04 : 0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + dur);
+        } catch (e) {
+          // Ignore browser autoplay restrictions silently
+        }
+      }
+
+      // --- Toast Notification ---
+      let toastTimeout = null;
+      function showToast(message) {
+        const el = $('app-toast');
+        if (!el) return;
+        el.textContent = message;
+        el.style.opacity = '1';
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          el.style.opacity = '0';
+        }, 2600);
+      }
+
+      // --- Complete Rev C1 Hardware State ---
+      const state = {
+        sku: 'standard',          // 'standard' (2-switch) | 'dual' (3-switch)
+        boardSide: 'front',       // 'front' | 'rear'
+        simSpeed: 30,             // Default 30x Fast-Forward ON so thermal response is immediate!
+        simElapsedSec: 0,
+        lastUserSimSec: 0,
+        forceNightDim: false,
+
+        // Rear DIP Switch
+        dipZone2: false,
+        dipCan120R: false,
+
+        // Front Mechanical Switches & Knobs
+        hotWaterSw: false,
+        cabinSw: 'OFF',           // 'HEAT' | 'OFF' | 'VENT'
+        sourceSw: 'FURN',         // 'ELEC' | 'FURN' | 'BOOST'
+        tempNorm: 0.61,           // 0.00 (40°F) .. 1.00 (MAX 90°F), 0.61 -> 68°F
+        fanNorm: 0.0,             // 0.00 = AUTO CCW click-detent; 0.08..1.00 = Manual
+        fanAutoDetent: true,
+
+        // 3x VENT Switch Gesture Timestamps (ms)
+        ventFlips: [],
+
+        // Thermal & Hydronic Loop Physics
+        outsideF: 24.0,
+        cabinF: 54.0,
+        glycolF: 54.0,
+        flameF: 72.0,
+        tstatCalling: false,
+        minBurnSecLeft: 0,        // 15-min anti-coking burn window
+        hwElapsedSec: 0,
+        hwTimedOut: false,
+        noShoreSec: 0,
+        shoreSaverTripped: false,
+        slewedFanPct: 0.0,
+        burnerHours: 142.6,
+
+        // Portal NVS Settings
+        hwTimerMin: 90,           // 60, 90, 120, 0 (Continuous)
+        nightDimLevel: 15,        // 5, 15, 30, 100
+
+        // Torture-Test & Field Scenarios
+        faults: {
+          deadMcu: false,
+          noShore120V: false,
+          zone2HotWater: false,
+          s3Lockout0x17: false,
+          engineHeatExchanger: false
+        },
+
+        // Live Computed Outputs
+        powered: false,
+        sPlusVolts: 0.0,
+        elecVolts: 0.0,
+        pumpOn: false,
+        fanQ2On: false,
+        fanPwmPct: 0.0,
+        ampsMa: 0.0,
+
+        // Oscilloscope & 60s Black-Box Ring Buffer
+        scopePhase: 0,
+        histGlycol: Array(60).fill(54),
+        histCabin: Array(60).fill(54),
+        histAccum: 0,
+        portalOpen: false
+      };
+
+      function touchActivity() {
+        state.lastUserSimSec = state.simElapsedSec;
+        state.forceNightDim = false;
+        syncFaultButtons();
+      }
+
+      function getSetpointF() {
+        return Math.round(40 + state.tempNorm * 46);
+      }
+
+      function isMaxTempOverride() {
+        return state.tempNorm >= 0.96;
+      }
+
+      // --- PCB Inspector Descriptions ---
+      const PART_INFO = {
+        esp32: ['U1: ESP32-S3-MINI-1-N8 (Overhanging 2.4 GHz Antenna)', 'Core 0 runs offline Wi-Fi SoftAP & 8MB flash Black-Box; Core 1 emits 20ms RMT watchdog bursts (never free-running LEDC!). Antenna overhangs top edge clear of the 2mm aluminum plate.'],
+        usbc: ['J_USB + U6 (ME6211C33): Bare-Board USB-C Direct Flashing', 'Native USB-JTAG on IO19/IO20. Dedicated LDO U6 + blocking diode D9 power ONLY +3.3V on a bare board out of the box without backfeeding 12V fans or S+.'],
+        '555mux': ['U7 (TLC555) + U8 (MCP6561) + U4 (SN74LVC1G157 MUX) + R54 (100k)', 'Pure analog 10.02 kHz ramp sliced against RV2 DC wiper. R54 (100k) isolates RV2 from a dead-shorted MCU ESD diode; U4 switches to TLC555 control in 13.1 ms if Core 1 stops!'],
+        q12: ['Q3 Fail-ON S+ Driver + Q12 Closed-Garage Lockout + TVS1 SMBJ15A', 'Q3 fails ON in ~235 ms if MCU dies in FURN/BOOST. In ELEC mode, Q12 gate ties directly to the 12V SOURCE switch and clamps S+ to 0.0V in hardware so the burner NEVER fires indoors.'],
+        f2ptc: ['F2: 2.0A 1812L200 Resettable Automotive Fan PTC', 'Tightened in Rev C1 simulation: caps short-circuit let-through energy to 12.0 A²s, giving D10/D11 SS34 Schottkys (26.6 A²s limit) a 2.2× survival margin.'],
+        r30ntc: ['R30: 10k 1% Pull-Up + U2 TCAN332GDR 3.3V CAN Transceiver', 'R30 lowered to 10k 1% so 15m (50ft) Class A coach cables auto-detect legacy potted DHT22s (15.3µs rise) or new 2-wire 10K NTC probes. TCAN332G is high-Z passive at VCC=0V.'],
+        j1: ['J1: FURNACE (4-Pin Black Molex)', '500 kbps 3.3V CAN_H, CAN_L, isolated +12V S+ burner/pump trigger (behind Schottky D12), and GND.'],
+        j2: ['J2: PASSTHRU (6-Pin Black Molex)', 'Buses CAN_H, CAN_L, S+, +12V, and GND straight across in 2oz copper for daisy-chaining a Zone-2 sleeping panel or EasyScan tool.'],
+        j3: ['J3: 12V / GND Fused House Supply', 'Protected by SMBJ15A load-dump clamp (22.4V max) and Q1 AOD403 reverse-polarity P-FET. Draws 0.00 mA when switches are OFF.'],
+        j4: ['J4: FAN OUT (GND, Fail-ON +12V, Push-Pull 3.3V 10kHz Speed)', 'Drives 4-wire PC air handlers directly AND Rixen 6.9–12V 2-wire fan translator boards via push-pull MUX U4 + 47Ω + 50mA polyfuse F1.'],
+        j5: ['J5: TEMP Sensor (+3.3V, DATA/NTC, GND)', 'Boot auto-detects legacy 3-wire potted DHT22 stock or new 2-wire overmolded 10K NTC thermistor probes.'],
+        j6: ['J6: ELEC 12V Relay Trigger (DNP on SKU A)', 'Fail-OFF high-side P-FET Q9 closes Comfort Hot 120V element relay ONLY after 500 kbps CAN confirms the S3 circulation pump is spinning.']
+      };
+
+      // --- Front Switch & SKU Handlers ---
+      function setSku(newSku) {
+        state.sku = newSku;
+        playClick('detent');
+        const isDual = newSku === 'dual';
+
+        $('btn-sku-std').className = !isDual ? 'seg-btn active-amber' : 'seg-btn';
+        $('btn-sku-dual').className = isDual ? 'seg-btn active-amber' : 'seg-btn';
+
+        $('col-sw3-populated').classList.toggle('hidden', !isDual);
+        $('col-sw3-blank').classList.toggle('hidden', isDual);
+        $('lbl-plate-sku').textContent = isDual ? 'SERIES 7 • DUAL SOURCE EDITION' : 'SERIES 7 • STANDARD EDITION';
+
+        // Rear PCB DNP visuals
+        $('pcb-sw3-tag').textContent = isDual ? 'POPULATED' : 'DNP (0-JMP)';
+        $('pcb-sw3-slot').style.borderStyle = isDual ? 'solid' : 'dashed';
+        $('pcb-j6').style.borderStyle = isDual ? 'solid' : 'dashed';
+
+        if (!isDual) {
+          state.sourceSw = 'FURN';
+        }
+        syncSwitchUI();
+        showToast(isDual ? 'SKU B: 3-Switch Dual-Source (SW3 & J6 Populated)' : 'SKU A: 2-Switch Standard (SW3 & J6 DNP — Zero Jumpers!)');
+      }
+
+      function setHotWater(val) {
+        if (state.hotWaterSw === val) return;
+        state.hotWaterSw = val;
+        state.hwElapsedSec = 0;
+        state.hwTimedOut = false;
+        touchActivity();
+        playClick('rocker');
+        syncSwitchUI();
+      }
+
+      function setSource(pos) {
+        if (state.sku !== 'dual') return;
+        if (state.sourceSw === pos) return;
+        state.sourceSw = pos;
+        state.noShoreSec = 0;
+        state.shoreSaverTripped = false;
+        touchActivity();
+        playClick('rocker');
+        syncSwitchUI();
+      }
+
+      function setCabin(pos) {
+        if (state.cabinSw !== pos) {
+          state.cabinSw = pos;
+          touchActivity();
+          playClick('rocker');
+
+          if (pos === 'VENT') {
+            const now = Date.now();
+            state.ventFlips = state.ventFlips.filter((t) => now - t < 4000);
+            state.ventFlips.push(now);
+            if (state.ventFlips.length >= 3) {
+              state.ventFlips = [];
+              setPortalOpen(true);
+              showToast('3× VENT Hardware Gesture → Offline Wi-Fi Captive Portal Opened!');
+            }
+          }
+        }
+        syncSwitchUI();
+      }
+
+      function syncSwitchUI() {
+        // SW1 Hot Water
+        const hwAct = $('act-hotwater');
+        hwAct.className = 'rocker-actuator ' + (state.hotWaterSw ? 'rocker-up' : 'rocker-down');
+        hwAct.setAttribute('aria-checked', String(state.hotWaterSw));
+        $('lbl-hw-on').className = 'side-lbl-btn' + (state.hotWaterSw ? ' active-lbl' : '');
+        $('lbl-hw-off').className = 'side-lbl-btn' + (!state.hotWaterSw ? ' active-lbl' : '');
+
+        // SW3 Source
+        const srcClass = state.sourceSw === 'ELEC' ? 'rocker-up' : (state.sourceSw === 'BOOST' ? 'rocker-down' : 'rocker-center');
+        $('act-source').className = 'rocker-actuator ' + srcClass;
+        $('lbl-src-elec').className = 'side-lbl-btn' + (state.sourceSw === 'ELEC' ? ' active-lbl' : '');
+        $('lbl-src-furn').className = 'side-lbl-btn' + (state.sourceSw === 'FURN' ? ' active-lbl' : '');
+        $('lbl-src-boost').className = 'side-lbl-btn' + (state.sourceSw === 'BOOST' ? ' active-lbl' : '');
+
+        // SW2 Cabin
+        const cabClass = state.cabinSw === 'HEAT' ? 'rocker-up' : (state.cabinSw === 'VENT' ? 'rocker-down' : 'rocker-center');
+        $('act-cabin').className = 'rocker-actuator ' + cabClass;
+        $('lbl-cab-heat').className = 'side-lbl-btn' + (state.cabinSw === 'HEAT' ? ' active-lbl' : '');
+        $('lbl-cab-off').className = 'side-lbl-btn' + (state.cabinSw === 'OFF' ? ' active-lbl' : '');
+        $('lbl-cab-vent').className = 'side-lbl-btn' + (state.cabinSw === 'VENT' ? ' active-lbl' : '');
+      }
+
+      // --- Rock-Solid Window-Level Knob Dragging + Wheel + Click Presets ---
+      function updateTempNorm(val, fromUser = true) {
+        const clamped = Math.max(0, Math.min(1, val));
+        state.tempNorm = clamped;
+        if (fromUser) touchActivity();
+
+        const deg = -135 + clamped * 270;
+        $('rot-temp').style.transform = `rotate(${deg.toFixed(1)}deg)`;
+
+        const rd = $('readout-temp');
+        if (isMaxTempOverride()) {
+          rd.textContent = 'MAX (90°F Override)';
+          rd.style.color = '#fca5a5';
+        } else if (clamped <= 0.03) {
+          rd.textContent = '40°F Freeze-Guard';
+          rd.style.color = '#7dd3fc';
+        } else {
+          rd.textContent = `${getSetpointF()}°F Setpoint`;
+          rd.style.color = '#fcd34d';
+        }
+      }
+
+      function updateFanNorm(val, fromUser = true) {
+        let clamped = Math.max(0, Math.min(1, val));
+        if (fromUser) touchActivity();
+
+        const wasAuto = state.fanAutoDetent;
+        if (clamped <= 0.075) {
+          clamped = 0.0;
+          state.fanAutoDetent = true;
+          if (!wasAuto && fromUser) {
+            playClick('detent');
+            showToast('CLICK! Snapped into CCW AUTO Detent (IO37 Open)');
+          }
+        } else {
+          state.fanAutoDetent = false;
+          if (wasAuto && fromUser) {
+            playClick('detent');
+          }
+        }
+
+        state.fanNorm = clamped;
+        const deg = -135 + clamped * 270;
+        $('rot-fan').style.transform = `rotate(${deg.toFixed(1)}deg)`;
+        refreshFanReadoutLabel();
+      }
+
+      function refreshFanReadoutLabel() {
+        const rd = $('readout-fan');
+        if (state.fanAutoDetent) {
+          if (state.faults.deadMcu) {
+            rd.textContent = '555 Fallback: 14.7%';
+            rd.style.color = '#fca5a5';
+          } else {
+            rd.textContent = 'AUTO • DETENT';
+            rd.style.color = '#6ee7b7';
+          }
+        } else {
+          const pct = Math.min(100, Math.round(14.7 + ((state.fanNorm - 0.075) / 0.925) * 85.3));
+          rd.textContent = `Manual ${pct}%`;
+          rd.style.color = '#7dd3fc';
+        }
+      }
+
+      function bindRotaryKnob(knobEl, getNorm, setNorm) {
+        if (!knobEl) return;
+        let active = false;
+        let startY = 0;
+        let startNorm = 0;
+
+        const angleFromEvent = (clientX, clientY) => {
+          const rect = knobEl.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const dx = clientX - cx;
+          const dy = clientY - cy;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 10) return null;
+          let deg = Math.atan2(dx, -dy) * (180 / Math.PI);
+          if (deg < -160 || deg > 160) return null;
+          deg = Math.max(-135, Math.min(135, deg));
+          return (deg + 135) / 270;
+        };
+
+        knobEl.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          active = true;
+          startY = e.clientY;
+          startNorm = getNorm();
+          const ang = angleFromEvent(e.clientX, e.clientY);
+          if (ang !== null) setNorm(ang, true);
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (!active) return;
+          const ang = angleFromEvent(e.clientX, e.clientY);
+          if (ang !== null) {
+            setNorm(ang, true);
+          } else {
+            const dy = (startY - e.clientY) / 140;
+            setNorm(startNorm + dy, true);
+          }
+        });
+
+        window.addEventListener('pointerup', () => {
+          active = false;
+        });
+
+        window.addEventListener('pointercancel', () => {
+          active = false;
+        });
+
+        knobEl.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? 0.045 : -0.045;
+          setNorm(getNorm() + delta, true);
+        }, { passive: false });
+      }
+
+      // --- Wire All UI Event Listeners ---
+      $('btn-sku-std').addEventListener('click', () => setSku('standard'));
+      $('btn-sku-dual').addEventListener('click', () => setSku('dual'));
+
+      $('btn-speed-1x').addEventListener('click', () => {
+        state.simSpeed = 1;
+        playClick('tick');
+        $('btn-speed-1x').className = 'seg-btn active-amber';
+        $('btn-speed-30x').className = 'seg-btn';
+        showToast('1× Real-Time Simulation Speed');
+      });
+
+      $('btn-speed-30x').addEventListener('click', () => {
+        state.simSpeed = 30;
+        playClick('tick');
+        $('btn-speed-1x').className = 'seg-btn';
+        $('btn-speed-30x').className = 'seg-btn active-amber';
+        showToast('30× Fast-Forward Active');
+      });
+
+      $('btn-flip-board').addEventListener('click', () => {
+        state.boardSide = state.boardSide === 'front' ? 'rear' : 'front';
+        playClick('detent');
+        const isFront = state.boardSide === 'front';
+        $('view-front-plate').classList.toggle('hidden', !isFront);
+        $('view-rear-pcb').classList.toggle('hidden', isFront);
+        $('lbl-flip-board').textContent = isFront ? 'Rear Rev C1 PCB' : 'Front Faceplate';
+      });
+
+      $('btn-audio').addEventListener('click', () => {
+        audioEnabled = !audioEnabled;
+        $('lbl-audio').textContent = audioEnabled ? 'Clicks: ON' : 'Clicks: OFF';
+      });
+
+      $('btn-open-portal').addEventListener('click', () => setPortalOpen(true));
+      $('btn-close-portal').addEventListener('click', () => setPortalOpen(false));
+      $('portal-backdrop').addEventListener('click', () => setPortalOpen(false));
+
+      // SW1 Hot Water clicks (rocker body + ON/OFF text labels)
+      $('act-hotwater').addEventListener('click', () => setHotWater(!state.hotWaterSw));
+      $('lbl-hw-on').addEventListener('click', () => setHotWater(true));
+      $('lbl-hw-off').addEventListener('click', () => setHotWater(false));
+
+      // SW3 Source clicks (3 rocker zones + 3 text labels)
+      $('zone-src-elec').addEventListener('click', () => setSource('ELEC'));
+      $('zone-src-furn').addEventListener('click', () => setSource('FURN'));
+      $('zone-src-boost').addEventListener('click', () => setSource('BOOST'));
+      $('lbl-src-elec').addEventListener('click', () => setSource('ELEC'));
+      $('lbl-src-furn').addEventListener('click', () => setSource('FURN'));
+      $('lbl-src-boost').addEventListener('click', () => setSource('BOOST'));
+
+      // SW2 Cabin clicks (3 rocker zones + 3 text labels)
+      $('zone-cab-heat').addEventListener('click', () => setCabin('HEAT'));
+      $('zone-cab-off').addEventListener('click', () => setCabin('OFF'));
+      $('zone-cab-vent').addEventListener('click', () => setCabin('VENT'));
+      $('lbl-cab-heat').addEventListener('click', () => setCabin('HEAT'));
+      $('lbl-cab-off').addEventListener('click', () => setCabin('OFF'));
+      $('lbl-cab-vent').addEventListener('click', () => setCabin('VENT'));
+
+      // Bind Rotary Knobs & Preset Tick Buttons
+      bindRotaryKnob($('knob-temp'), () => state.tempNorm, updateTempNorm);
+      bindRotaryKnob($('knob-fan'), () => state.fanNorm, updateFanNorm);
+
+      document.querySelectorAll('[data-temp-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          playClick('tick');
+          updateTempNorm(parseFloat(btn.getAttribute('data-temp-preset')), true);
+        });
+      });
+
+      document.querySelectorAll('[data-fan-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          playClick('tick');
+          updateFanNorm(parseFloat(btn.getAttribute('data-fan-preset')), true);
+        });
+      });
+
+      // Rear PCB DIP switches & Part Inspector
+      $('btn-dip-zone').addEventListener('click', () => {
+        state.dipZone2 = !state.dipZone2;
+        playClick('tick');
+        $('btn-dip-zone').textContent = state.dipZone2 ? '1: Z2' : '1: Z1';
+        $('portal-ssid-title').textContent = state.dipZone2 ? 'MCS-Diag-Zone2' : 'MCS-Diag-Zone1';
+        $('portal-dip-badge').textContent = state.dipZone2 ? 'ZONE 2 LISTEN-ONLY' : 'ZONE 1 MASTER';
+        showToast(state.dipZone2 ? 'DIP 1 ON: Zone 2 Passive Listen-Only CAN' : 'DIP 1 OFF: Zone 1 Master CAN');
+      });
+
+      $('btn-dip-term').addEventListener('click', () => {
+        state.dipCan120R = !state.dipCan120R;
+        playClick('tick');
+        $('btn-dip-term').textContent = state.dipCan120R ? '2: 120R' : '2: OFF';
+        $('btn-dip-term').style.color = state.dipCan120R ? '#fcd34d' : '#94a3b8';
+        showToast(state.dipCan120R ? 'DIP 2 ON: Onboard 120Ω CAN Terminator Enabled' : 'DIP 2 OFF: Matches 60Ω Dual-Terminated Rixen Harness');
+      });
+
+      document.querySelectorAll('.pcb-inspect-trigger').forEach((el) => {
+        el.addEventListener('click', () => {
+          const key = el.getAttribute('data-part');
+          if (PART_INFO[key]) {
+            playClick('tick');
+            $('insp-heading').textContent = PART_INFO[key][0];
+            $('insp-detail').textContent = PART_INFO[key][1];
+          }
+        });
+      });
+
+      // Outside Ambient Temp Slider
+      $('slider-outside').addEventListener('input', (e) => {
+        state.outsideF = parseFloat(e.target.value);
+        const c = Math.round((state.outsideF - 32) * (5 / 9));
+        $('lbl-outside-temp').textContent = `${Math.round(state.outsideF)}°F (${c}°C)`;
+      });
+
+      // --- Fault & Field-Scenario Buttons ---
+      function syncFaultButtons() {
+        const f = state.faults;
+
+        $('btn-f-deadmcu').className = 'fault-btn' + (f.deadMcu ? ' active-red' : '');
+        $('tag-f-deadmcu').textContent = f.deadMcu ? 'DEAD 0V!' : 'MCU OK';
+        $('tag-f-deadmcu').style.background = f.deadMcu ? '#ef4444' : '#1b2333';
+        $('tag-f-deadmcu').style.color = f.deadMcu ? '#090b10' : '#94a3b8';
+
+        $('btn-f-shore').className = 'fault-btn' + (f.noShore120V ? ' active-sky' : '');
+        $('tag-f-shore').textContent = f.noShore120V ? 'UNPLUGGED' : '120V OK';
+        $('tag-f-shore').style.background = f.noShore120V ? '#38bdf8' : '#1b2333';
+        $('tag-f-shore').style.color = f.noShore120V ? '#090b10' : '#94a3b8';
+
+        $('btn-f-zone2').className = 'fault-btn' + (f.zone2HotWater ? ' active-amber' : '');
+        $('tag-f-zone2').textContent = f.zone2HotWater ? 'Z2 S+ 12V' : 'Z2 IDLE';
+        $('tag-f-zone2').style.background = f.zone2HotWater ? '#f59e0b' : '#1b2333';
+        $('tag-f-zone2').style.color = f.zone2HotWater ? '#090b10' : '#94a3b8';
+
+        $('btn-f-lockout').className = 'fault-btn' + (f.s3Lockout0x17 ? ' active-amber' : '');
+        $('tag-f-lockout').textContent = f.s3Lockout0x17 ? 'FAULT 0x17' : 'NO FAULT';
+        $('tag-f-lockout').style.background = f.s3Lockout0x17 ? '#f97316' : '#1b2333';
+        $('tag-f-lockout').style.color = f.s3Lockout0x17 ? '#090b10' : '#94a3b8';
+
+        $('btn-f-engine').className = 'fault-btn' + (f.engineHeatExchanger ? ' active-emerald' : '');
+        $('tag-f-engine').textContent = f.engineHeatExchanger ? '175°F HOT' : 'ENG OFF';
+        $('tag-f-engine').style.background = f.engineHeatExchanger ? '#10b981' : '#1b2333';
+        $('tag-f-engine').style.color = f.engineHeatExchanger ? '#090b10' : '#94a3b8';
+
+        $('btn-f-nightdim').className = 'fault-btn' + (state.forceNightDim ? ' active-sky' : '');
+        $('tag-f-nightdim').textContent = state.forceNightDim ? `${state.nightDimLevel}% DIM` : '100% DAY';
+
+        refreshFanReadoutLabel();
+        syncPortalDeadState();
+      }
+
+      $('btn-f-deadmcu').addEventListener('click', () => {
+        state.faults.deadMcu = !state.faults.deadMcu;
+        playClick('rocker');
+        syncFaultButtons();
+        showToast(state.faults.deadMcu ? 'MCU Killed → TLC555 + 2:1 MUX Analog Hardware Takeover Active!' : 'ESP32-S3 Microcontroller Restored');
+      });
+
+      $('btn-f-shore').addEventListener('click', () => {
+        state.faults.noShore120V = !state.faults.noShore120V;
+        playClick('rocker');
+        if (state.faults.noShore120V) {
+          if (state.sku !== 'dual') setSku('dual');
+          setSource('ELEC');
+          if (!state.hotWaterSw && state.cabinSw === 'OFF') setCabin('HEAT');
+          // Pre-advance timer near 15m threshold so user sees battery-saver trip within ~3 seconds at 30x
+          state.noShoreSec = 13.5 * 60;
+        } else {
+          state.noShoreSec = 0;
+          state.shoreSaverTripped = false;
+        }
+        syncFaultButtons();
+      });
+
+      $('btn-f-zone2').addEventListener('click', () => {
+        state.faults.zone2HotWater = !state.faults.zone2HotWater;
+        playClick('rocker');
+        if (state.faults.zone2HotWater && (state.hotWaterSw || state.cabinSw !== 'OFF')) {
+          // Turn local switches OFF automatically so user immediately sees the Zone-2 STATUS double-blip!
+          state.hotWaterSw = false;
+          state.cabinSw = 'OFF';
+          syncSwitchUI();
+          showToast('Local switches set OFF → Watch STATUS LED dim double-blip from Zone 2 S+!');
+        }
+        syncFaultButtons();
+      });
+
+      $('btn-f-lockout').addEventListener('click', () => {
+        state.faults.s3Lockout0x17 = !state.faults.s3Lockout0x17;
+        playClick('rocker');
+        syncFaultButtons();
+        if (state.faults.s3Lockout0x17) {
+          showToast('S3 Fault 0x17 Injected → Open Wi-Fi Portal (3× VENT) to Unlock!');
+        }
+      });
+
+      $('btn-f-engine').addEventListener('click', () => {
+        state.faults.engineHeatExchanger = !state.faults.engineHeatExchanger;
+        playClick('rocker');
+        if (state.faults.engineHeatExchanger && state.cabinSw === 'OFF') {
+          setCabin('VENT');
+          showToast('Engine Exchanger Hot + VENT Mode → Free Highway Cabin Heat!');
+        }
+        syncFaultButtons();
+      });
+
+      $('btn-f-nightdim').addEventListener('click', () => {
+        state.forceNightDim = !state.forceNightDim;
+        playClick('tick');
+        if (state.forceNightDim && !state.hotWaterSw && state.cabinSw === 'OFF') {
+          setHotWater(true);
+        }
+        syncFaultButtons();
+      });
+
+      $('btn-reset-faults').addEventListener('click', () => {
+        state.faults.deadMcu = false;
+        state.faults.noShore120V = false;
+        state.faults.zone2HotWater = false;
+        state.faults.s3Lockout0x17 = false;
+        state.faults.engineHeatExchanger = false;
+        state.forceNightDim = false;
+        state.noShoreSec = 0;
+        state.shoreSaverTripped = false;
+        state.hwTimedOut = false;
+        playClick('detent');
+        syncFaultButtons();
+        showToast('All fault injections & test scenarios reset');
+      });
+
+      // --- Wi-Fi Captive Portal Controls ---
+      function setPortalOpen(open) {
+        state.portalOpen = open;
+        $('portal-backdrop').classList.toggle('open', open);
+        $('portal-drawer').classList.toggle('open', open);
+        syncPortalDeadState();
+        if (open) drawBlackBoxCanvas();
+      }
+
+      function syncPortalDeadState() {
+        $('portal-dead-view').classList.toggle('hidden', !state.faults.deadMcu);
+        $('portal-live-view').classList.toggle('hidden', state.faults.deadMcu);
+      }
+
+      $('btn-restore-mcu-portal').addEventListener('click', () => {
+        state.faults.deadMcu = false;
+        playClick('detent');
+        syncFaultButtons();
+      });
+
+      $('btn-portal-unlock').addEventListener('click', () => {
+        state.faults.s3Lockout0x17 = false;
+        playClick('detent');
+        syncFaultButtons();
+        showToast('500 kbps CAN Unlock Sent → Hydronic S3 Fault 0x17 Cleared!');
+      });
+
+      document.querySelectorAll('.hw-timer-opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mins = parseInt(btn.getAttribute('data-min'), 10);
+          state.hwTimerMin = mins;
+          state.hwElapsedSec = 0;
+          state.hwTimedOut = false;
+          playClick('tick');
+          document.querySelectorAll('.hw-timer-opt').forEach((b) => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          $('p-hw-timer-lbl').textContent = mins === 0 ? 'Continuous' : `${mins} min`;
+        });
+      });
+
+      $('btn-sim-hw-expiry').addEventListener('click', () => {
+        if (!state.hotWaterSw) {
+          state.hotWaterSw = true;
+          syncSwitchUI();
+        }
+        if (state.hwTimerMin === 0) state.hwTimerMin = 90;
+        state.hwElapsedSec = state.hwTimerMin * 60;
+        state.hwTimedOut = true;
+        playClick('detent');
+        showToast('Hot Water Timer Expired → Rocker LED Turned OUT & S+ Dropped to 0-Fuel Standby!');
+      });
+
+      document.querySelectorAll('.dim-opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const lvl = parseInt(btn.getAttribute('data-dim'), 10);
+          state.nightDimLevel = lvl;
+          playClick('tick');
+          document.querySelectorAll('.dim-opt').forEach((b) => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          $('p-dim-lbl').textContent = `${lvl}%`;
+          syncFaultButtons();
+        });
+      });
+
+      $('btn-copy-log').addEventListener('click', () => {
+        const txt = [
+          'MCS SERIES 7 (REV C1) 60s BLACK-BOX CAN LOG',
+          `SKU: ${state.sku === 'dual' ? 'Dual-Source (3-Switch)' : 'Standard (2-Switch)'} | Zone: ${state.dipZone2 ? 'Zone 2' : 'Zone 1'}`,
+          `Switches: HW=${state.hotWaterSw ? 'ON' : 'OFF'} | SOURCE=${state.sourceSw} | CABIN=${state.cabinSw}`,
+          `Temps: Cabin=${state.cabinF.toFixed(1)}F (Set=${isMaxTempOverride() ? 'MAX' : getSetpointF() + 'F'}) | Glycol=${state.glycolF.toFixed(1)}F | Flame=${Math.round(state.flameF)}F`,
+          `Outputs: S+=${state.sPlusVolts.toFixed(1)}V | ELEC_J6=${state.elecVolts.toFixed(1)}V | FanPWM=${state.fanPwmPct.toFixed(1)}%`,
+          `Faults: ${state.faults.s3Lockout0x17 ? '0x17 Waxed-Fuel Flameout Lockout' : '0x00 None'} | Hours: ${state.burnerHours.toFixed(1)}h`
+        ].join('\n');
+
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = txt;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (err) {
+          // Safe fallback
+        }
+        showToast('Copied 60s Black-Box CAN Log to clipboard for Rixens Support!');
+      });
+
+      // --- Canvas Renderers: 10 kHz PWM Oscilloscope & 60s Black-Box Chart ---
+      function drawPwmScope() {
+        const canvas = $('pwm-scope-canvas');
+        if (!canvas) return;
+        const dpr = window.devicePixelRatio || 1;
+        const w = canvas.clientWidth || 260;
+        const h = canvas.clientHeight || 62;
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        // Subtle scope graticule
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.22); ctx.lineTo(w, h * 0.22);
+        ctx.moveTo(0, h * 0.80); ctx.lineTo(w, h * 0.80);
+        ctx.stroke();
+
+        const duty = state.fanQ2On ? (state.fanPwmPct / 100) : 0;
+        const color = state.faults.deadMcu ? '#f87171' : '#34d399';
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+
+        const cycles = 4;
+        const cycleW = w / cycles;
+        const yHigh = h * 0.22;
+        const yLow = h * 0.80;
+
+        ctx.beginPath();
+        for (let c = -1; c <= cycles; c++) {
+          const x0 = c * cycleW + (state.scopePhase % 1) * cycleW;
+          if (duty <= 0.001) {
+            ctx.moveTo(0, yLow);
+            ctx.lineTo(w, yLow);
+            break;
+          } else if (duty >= 0.999) {
+            ctx.moveTo(0, yHigh);
+            ctx.lineTo(w, yHigh);
+            break;
+          } else {
+            const xMid = x0 + cycleW * duty;
+            const xEnd = x0 + cycleW;
+            if (c === -1) ctx.moveTo(x0, yHigh);
+            else ctx.lineTo(x0, yHigh);
+            ctx.lineTo(xMid, yHigh);
+            ctx.lineTo(xMid, yLow);
+            ctx.lineTo(xEnd, yLow);
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawBlackBoxCanvas() {
+        const canvas = $('blackbox-canvas');
+        if (!canvas) return;
+        const dpr = window.devicePixelRatio || 1;
+        const w = canvas.clientWidth || 350;
+        const h = canvas.clientHeight || 104;
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const mapY = (f) => h - 8 - ((Math.max(10, Math.min(195, f)) - 10) / 185) * (h - 16);
+
+        // 113°F cold-draft gate line
+        const y113 = mapY(113);
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.32)';
+        ctx.beginPath();
+        ctx.moveTo(0, y113);
+        ctx.lineTo(w, y113);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const plot = (arr, stroke) => {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let i = 0; i < arr.length; i++) {
+            const x = (i / (arr.length - 1)) * w;
+            const y = mapY(arr[i]);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        };
+
+        plot(state.histGlycol, '#f59e0b');
+        plot(state.histCabin, '#38bdf8');
+        ctx.restore();
+      }
+
+      function styleAmberLed(el, level, isPinhole) {
+        if (!el) return;
+        if (level <= 0.01) {
+          el.style.backgroundColor = isPinhole ? 'rgba(69, 26, 3, 0.55)' : '#361705';
+          el.style.boxShadow = 'none';
+        } else {
+          const alpha = Math.min(1, 0.38 + level * 0.62);
+          const blur = Math.round((isPinhole ? 11 : 15) * level);
+          el.style.backgroundColor = `rgba(251, 191, 36, ${alpha.toFixed(2)})`;
+          el.style.boxShadow = `0 0 ${blur}px rgba(245, 158, 11, ${(level * 0.95).toFixed(2)})`;
+        }
+      }
+
+      // --- Master Physics & Rev C1 Circuit Loop ---
+      let prevTimeMs = performance.now();
+
+      function tickSimulation(nowMs) {
+        try {
+          const realDt = Math.min(0.1, Math.max(0.001, (nowMs - prevTimeMs) / 1000));
+          prevTimeMs = nowMs;
+          const simDt = realDt * state.simSpeed;
+
+          // 1. Wake Rail OR-ing (D3 Hot Water + D4 Heat + D5 Vent + D14 Remote Zone-2 S+)
+          const localSwActive = state.hotWaterSw || state.cabinSw !== 'OFF';
+          state.powered = localSwActive || state.faults.zone2HotWater;
+
+          if (state.powered) {
+            state.simElapsedSec += simDt;
+          }
+
+          const src = state.sku === 'dual' ? state.sourceSw : 'FURN';
+          const setF = getSetpointF();
+          const maxOvr = isMaxTempOverride();
+
+          // 2. Thermostat Hysteresis
+          if (state.cabinSw === 'HEAT') {
+            if (maxOvr) state.tstatCalling = true;
+            else if (state.cabinF <= setF - 0.8) state.tstatCalling = true;
+            else if (state.cabinF >= setF + 0.6) state.tstatCalling = false;
+          } else {
+            state.tstatCalling = false;
+          }
+
+          // 3. Hot Water Timer (Healthy MCU)
+          if (state.hotWaterSw && !state.faults.deadMcu) {
+            if (state.hwTimerMin > 0 && !state.hwTimedOut) {
+              state.hwElapsedSec += simDt;
+              if (state.hwElapsedSec >= state.hwTimerMin * 60) {
+                state.hwTimedOut = true;
+                showToast(`Hot Water ${state.hwTimerMin}m Timer Finished → LED Out & 0-Fuel Standby!`);
+              }
+            }
+          } else if (!state.hotWaterSw) {
+            state.hwElapsedSec = 0;
+            state.hwTimedOut = false;
+          }
+
+          const activeHwCall = state.hotWaterSw && (!state.hwTimedOut || state.faults.deadMcu);
+          const q12GarageLock = (src === 'ELEC');
+
+          let localSPlus = false;
+          let elecOn = false;
+          let pumpOn = false;
+          let fanQ2 = false;
+          let targetDuty = 0;
+
+          if (!state.faults.deadMcu) {
+            // --- HEALTHY ESP32-S3 CORE-1 CONTROL ---
+            const anyHeatDemand = activeHwCall || (state.cabinSw === 'HEAT' && state.tstatCalling);
+            const wantsBurner = (src === 'FURN' || src === 'BOOST') && anyHeatDemand;
+
+            if (wantsBurner) {
+              localSPlus = true;
+              if (state.cabinSw === 'HEAT' && state.tstatCalling && state.minBurnSecLeft <= 0) {
+                state.minBurnSecLeft = 15 * 60;
+              }
+            } else if (!q12GarageLock && state.cabinSw === 'HEAT' && state.minBurnSecLeft > 0 && (src === 'FURN' || src === 'BOOST')) {
+              localSPlus = true;
+            }
+
+            if (localSPlus && state.minBurnSecLeft > 0) {
+              state.minBurnSecLeft = Math.max(0, state.minBurnSecLeft - simDt);
+            }
+            if (!state.hotWaterSw && state.cabinSw !== 'HEAT') {
+              state.minBurnSecLeft = 0;
+            }
+            if (q12GarageLock) localSPlus = false;
+
+            // Comfort Hot 120V Electric + 15-min Shore-Loss Battery Saver
+            const wantsElec = (src === 'ELEC' || src === 'BOOST') && anyHeatDemand;
+            if (wantsElec) {
+              if (src === 'ELEC' && state.faults.noShore120V && !state.faults.engineHeatExchanger) {
+                state.noShoreSec += simDt;
+                if (state.noShoreSec >= 15 * 60 && !state.shoreSaverTripped) {
+                  state.shoreSaverTripped = true;
+                  showToast('15m Shore-Loss Saver Tripped → Paused CAN Pump (Saves 31.9 Ah/day)!');
+                }
+              } else {
+                state.noShoreSec = 0;
+                state.shoreSaverTripped = false;
+              }
+
+              if (!state.shoreSaverTripped) {
+                pumpOn = true;
+                elecOn = true;
+              }
+            } else {
+              state.noShoreSec = 0;
+              state.shoreSaverTripped = false;
+            }
+
+            if ((localSPlus || state.faults.zone2HotWater) && !state.faults.s3Lockout0x17) {
+              pumpOn = true;
+            }
+
+            // VENT Mode + Free Highway Engine Coolant Heat Sampling
+            if (state.cabinSw === 'VENT') {
+              fanQ2 = true;
+              if (state.faults.engineHeatExchanger || state.glycolF >= 118) {
+                pumpOn = true; // S3 CAN water pump circulates free engine heat!
+              }
+              targetDuty = state.fanAutoDetent
+                ? 48.0
+                : 15.0 + ((state.fanNorm - 0.075) / 0.925) * 85.0;
+            } else if (state.cabinSw === 'HEAT') {
+              if (state.tstatCalling && state.glycolF >= 113.0) {
+                fanQ2 = true;
+                if (state.fanAutoDetent) {
+                  const err = maxOvr ? 15 : Math.max(0, setF - state.cabinF);
+                  targetDuty = Math.min(100, Math.max(22, 18 + err * 11.5));
+                } else {
+                  targetDuty = 15.0 + ((state.fanNorm - 0.075) / 0.925) * 85.0;
+                }
+              } else {
+                fanQ2 = false;
+                targetDuty = 0;
+              }
+            }
+
+            // 8-second Sleep-Safe Acoustic Slew
+            const maxStep = 12.5 * simDt;
+            if (state.slewedFanPct < targetDuty) {
+              state.slewedFanPct = Math.min(targetDuty, state.slewedFanPct + maxStep);
+            } else {
+              state.slewedFanPct = Math.max(targetDuty, state.slewedFanPct - maxStep * 2.2);
+            }
+            state.fanPwmPct = fanQ2 ? state.slewedFanPct : 0;
+
+          } else {
+            // --- DEAD MICROCONTROLLER HARDWARE FAIL-SAFE ---
+            const rawHeatDemand = state.hotWaterSw || state.cabinSw === 'HEAT';
+            localSPlus = rawHeatDemand && !q12GarageLock;
+            elecOn = false; // Hardware 100k R45 pull-down fails J6 OFF safely!
+            pumpOn = (localSPlus || state.faults.zone2HotWater) && !state.faults.s3Lockout0x17;
+            fanQ2 = (state.cabinSw === 'HEAT' || state.cabinSw === 'VENT');
+
+            if (fanQ2) {
+              const tlc555Duty = state.fanAutoDetent
+                ? 14.7
+                : Math.min(100.0, 14.7 + ((state.fanNorm - 0.075) / 0.925) * 86.2);
+              state.fanPwmPct = tlc555Duty;
+              state.slewedFanPct = tlc555Duty;
+            } else {
+              state.fanPwmPct = 0;
+              state.slewedFanPct = 0;
+            }
+          }
+
+          const sPlusBusHigh = localSPlus || state.faults.zone2HotWater;
+          state.sPlusVolts = sPlusBusHigh ? 12.2 : 0.0;
+          state.elecVolts = elecOn ? 12.6 : 0.0;
+          state.pumpOn = pumpOn;
+          state.fanQ2On = fanQ2;
+
+          // 4. Hydronic Glycol & Cabin Thermal Physics
+          const burnerFiring = sPlusBusHigh && !state.faults.s3Lockout0x17 && state.glycolF < 182.0;
+          const elecHeating = elecOn && !state.faults.noShore120V && state.glycolF < 176.0;
+
+          let glycolGain = 0;
+          if (burnerFiring) glycolGain += 1.55;
+          if (elecHeating) glycolGain += 0.65;
+          if (state.faults.engineHeatExchanger) {
+            glycolGain += Math.max(0, (176.0 - state.glycolF) * 0.08);
+          }
+
+          let fanTransfer = 0;
+          if (fanQ2 && state.fanPwmPct > 0 && (pumpOn || state.faults.engineHeatExchanger)) {
+            fanTransfer = (state.fanPwmPct / 100) * (state.glycolF - state.cabinF) * 0.0115;
+          }
+
+          const glycolLoss = (state.glycolF - state.outsideF) * 0.0016;
+          state.glycolF += (glycolGain - fanTransfer * 1.35 - glycolLoss) * simDt;
+          state.glycolF = Math.max(state.outsideF, Math.min(186.0, state.glycolF));
+
+          // Flame sensor temperature
+          const targetFlame = burnerFiring ? 645.0 : state.glycolF;
+          state.flameF += (targetFlame - state.flameF) * Math.min(1, 0.09 * simDt);
+
+          // Cabin air temperature
+          const cabinHeatIn = fanTransfer * 0.44;
+          const ventBreezeLoss = (state.cabinSw === 'VENT' && state.fanPwmPct > 0 && state.glycolF < 105)
+            ? (state.cabinF - state.outsideF) * (state.fanPwmPct / 100) * 0.004
+            : 0;
+          const cabinWallLoss = (state.cabinF - state.outsideF) * 0.0018;
+          state.cabinF += (cabinHeatIn - cabinWallLoss - ventBreezeLoss) * simDt;
+          state.cabinF = Math.max(-10, Math.min(102, state.cabinF));
+
+          if (burnerFiring) state.burnerHours += simDt / 3600;
+
+          // 5. 12V Battery Current
+          if (!state.powered) {
+            state.ampsMa = 0.0;
+          } else {
+            let ma = state.faults.deadMcu ? 3.1 : 14.2;
+            if (burnerFiring) ma += 2680;
+            else if (pumpOn) ma += 1320;
+            if (elecOn) ma += 115;
+            if (fanQ2) ma += 135 + (state.fanPwmPct / 100) * 960;
+            state.ampsMa = ma;
+          }
+
+          // 6. Oscilloscope animation & 1 Hz Black-Box Ring Buffer
+          if (fanQ2 && state.fanPwmPct > 0) {
+            state.scopePhase = (state.scopePhase + realDt * 2.4) % 1;
+          }
+          drawPwmScope();
+
+          state.histAccum += simDt;
+          if (state.histAccum >= 1.0) {
+            state.histAccum = 0;
+            state.histGlycol.push(state.glycolF);
+            state.histGlycol.shift();
+            state.histCabin.push(state.cabinF);
+            state.histCabin.shift();
+            if (state.portalOpen && !state.faults.deadMcu) drawBlackBoxCanvas();
+          }
+
+          // 7. Update Vignettes, LEDs & UI Cards
+          renderUI(nowMs, burnerFiring, elecHeating, q12GarageLock, localSwActive);
+        } catch (err) {
+          // Resilient loop guard so transient errors can never freeze interactivity
+        }
+        requestAnimationFrame(tickSimulation);
+      }
+
+      function renderUI(nowMs, burnerFiring, elecHeating, q12GarageLock, localSwActive) {
+        // A. Screen-Edge Thermal & Airflow Vignettes
+        const blowingHot = state.fanQ2On && state.fanPwmPct > 1 && state.glycolF >= 113.0;
+        const blowingCoolVent = state.fanQ2On && state.fanPwmPct > 1 && state.glycolF < 113.0 && state.cabinSw === 'VENT';
+
+        if (blowingHot) {
+          const heatScale = Math.min(1, Math.max(0.25, (state.glycolF - 105) / 75));
+          const fanScale = 0.32 + 0.68 * (state.fanPwmPct / 100);
+          const op = Math.min(0.95, heatScale * fanScale * 0.92);
+          const spread = Math.round(70 + (state.fanPwmPct / 100) * 75);
+          document.documentElement.style.setProperty('--heat-opacity', op.toFixed(2));
+          document.documentElement.style.setProperty('--heat-spread', `${spread}px`);
+          document.documentElement.style.setProperty('--vent-opacity', '0');
+        } else if (blowingCoolVent) {
+          const vOp = (0.25 + 0.55 * (state.fanPwmPct / 100)).toFixed(2);
+          document.documentElement.style.setProperty('--heat-opacity', '0');
+          document.documentElement.style.setProperty('--vent-opacity', vOp);
+        } else {
+          document.documentElement.style.setProperty('--heat-opacity', '0');
+          document.documentElement.style.setProperty('--vent-opacity', '0');
+        }
+
+        // B. Front Panel LEDs (Auto-Dim, Timer-Out, Zone-2 Double-Blip, Fault Codes)
+        const idleSec = state.simElapsedSec - state.lastUserSimSec;
+        const dimmed = !state.faults.deadMcu && state.powered && (state.forceNightDim || idleSec >= 60);
+        const dimFactor = dimmed ? (state.nightDimLevel / 100) : 1.0;
+
+        let hwBright = 0;
+        if (state.hotWaterSw) {
+          if (state.faults.deadMcu) hwBright = 1.0;
+          else if (state.hwTimedOut) hwBright = 0.0; // Rocker stays UP, LED goes completely OUT!
+          else if (state.faults.s3Lockout0x17) hwBright = (Math.floor(nowMs / 210) % 2 === 0) ? 1.0 : 0.06;
+          else hwBright = dimFactor;
+        }
+        styleAmberLed($('led-hotwater'), hwBright, false);
+
+        let stBright = 0;
+        if (!state.faults.deadMcu && state.powered) {
+          if (state.faults.s3Lockout0x17) {
+            const p = Math.floor(nowMs / 170) % 10;
+            stBright = (p === 0 || p === 2 || p === 4) ? 1.0 : 0.0;
+          } else if (state.shoreSaverTripped) {
+            stBright = (Math.floor(nowMs / 620) % 2 === 0) ? 0.95 : 0.05;
+          } else if (!localSwActive && state.faults.zone2HotWater) {
+            // Dim Double-Blip every 2.5s when Bedroom Zone 2 holds S+ high!
+            const p = Math.floor(nowMs / 155) % 16;
+            stBright = (p === 0 || p === 2) ? 0.46 : 0.0;
+          } else if (burnerFiring || elecHeating || state.fanQ2On) {
+            stBright = dimFactor;
+          }
+        }
+        styleAmberLed($('led-status'), stBright, true);
+
+        // C. Clock, Bars & Captions
+        const mm = String(Math.floor(state.simElapsedSec / 60)).padStart(2, '0');
+        const ss = String(Math.floor(state.simElapsedSec % 60)).padStart(2, '0');
+        $('badge-sim-clock').textContent = `${mm}:${ss} sim${dimmed ? ' • Night ' + state.nightDimLevel + '%' : ''}`;
+
+        $('lbl-cabin-temp').textContent = `${state.cabinF.toFixed(1)}°F`;
+        $('bar-cabin').style.width = `${Math.max(3, Math.min(100, ((state.cabinF + 5) / 98) * 100))}%`;
+
+        const glyC = Math.round((state.glycolF - 32) * (5 / 9));
+        $('lbl-glycol-temp').textContent = `${Math.round(state.glycolF)}°F (${glyC}°C)`;
+        $('bar-glycol').style.width = `${Math.max(3, Math.min(100, ((state.glycolF - 5) / 182) * 100))}%`;
+
+        // Hot Water front subtitle
+        if (state.hotWaterSw && !state.faults.deadMcu && state.hwTimerMin > 0) {
+          if (state.hwTimedOut) $('sub-hotwater').textContent = 'TIMER DONE (STBY)';
+          else $('sub-hotwater').textContent = `TIMER: ${Math.max(1, Math.ceil((state.hwTimerMin * 60 - state.hwElapsedSec) / 60))}M LEFT`;
+        } else {
+          $('sub-hotwater').textContent = 'CONSTANT LOOP';
+        }
+
+        // Cabin & Glycol notes
+        if (state.cabinSw === 'HEAT') {
+          $('note-cabin').textContent = state.faults.deadMcu
+            ? 'Dead MCU: Manual unthrottled emergency heat'
+            : (state.tstatCalling ? `Heating cabin toward ${isMaxTempOverride() ? 'MAX' : getSetpointF() + '°F'}` : `✓ Setpoint ${getSetpointF()}°F reached → 0-Fuel Standby!`);
+        } else if (state.cabinSw === 'VENT') {
+          $('note-cabin').textContent = (state.faults.engineHeatExchanger || state.glycolF >= 113)
+            ? 'VENT + Hot Exchanger: Free highway cabin heat!'
+            : 'VENT mode: Fresh cabin air circulation';
+        } else {
+          $('note-cabin').textContent = 'Cabin air handler switched OFF';
+        }
+
+        if (state.cabinSw === 'HEAT' && state.tstatCalling && state.glycolF < 113 && !state.faults.deadMcu) {
+          $('note-glycol').textContent = 'Warming loop — holding fans 0 RPM until 113°F (45°C)';
+        } else if (state.minBurnSecLeft > 0 && !state.tstatCalling && !state.hotWaterSw && !state.faults.deadMcu) {
+          $('note-glycol').textContent = `15m anti-coking burn: ${Math.ceil(state.minBurnSecLeft / 60)}m left (fans OFF)`;
+        } else if (burnerFiring || elecHeating || state.faults.engineHeatExchanger) {
+          $('note-glycol').textContent = 'Hydronic loop hot & ready';
+        } else {
+          $('note-glycol').textContent = 'Cold-draft fan lockout < 113°F (45°C)';
+        }
+
+        // D. Hardware Bus Cards
+        const elAmps = $('tel-amps');
+        if (!state.powered) {
+          elAmps.textContent = '0.00 mA';
+          elAmps.style.color = 'var(--emerald-light)';
+          $('tel-amps-note').textContent = 'Hard mechanical air-gap OFF';
+        } else if (state.ampsMa < 100) {
+          elAmps.textContent = `${state.ampsMa.toFixed(1)} mA`;
+          elAmps.style.color = 'var(--emerald-light)';
+          $('tel-amps-note').textContent = state.shoreSaverTripped ? '31.9 Ah/day Saver Active!' : 'Standby logic draw only';
+        } else {
+          elAmps.textContent = `${(state.ampsMa / 1000).toFixed(2)} A`;
+          elAmps.style.color = 'var(--amber-light)';
+          $('tel-amps-note').textContent = '@ 13.4V house battery bus';
+        }
+
+        const elSp = $('tel-splus');
+        if (state.sPlusVolts > 5) {
+          elSp.textContent = '12.2 V (ON)';
+          elSp.style.color = 'var(--amber-light)';
+          $('tel-splus-note').textContent = state.faults.s3Lockout0x17
+            ? 'S+ High, S3 locked out (0x17)'
+            : (state.faults.deadMcu ? 'Q3 FAIL-ON Emergency Heat!' : (!localSwActive && state.faults.zone2HotWater ? 'Energized by Bedroom Zone 2' : 'Hydronic S3 Burner Active'));
+        } else {
+          elSp.textContent = '0.0 V (STBY)';
+          elSp.style.color = 'var(--text-muted)';
+          $('tel-splus-note').textContent = q12GarageLock ? 'Q12 Hardware Closed-Garage Lock!' : '0-Fuel Standby';
+        }
+
+        const elEl = $('tel-elec');
+        if (state.sku === 'standard') {
+          elEl.textContent = 'DNP (SKU A)';
+          elEl.style.color = 'var(--text-dim)';
+          $('tel-elec-note').textContent = 'SW3 & J6 unpopulated (0 jumpers)';
+        } else if (state.elecVolts > 5) {
+          elEl.textContent = '12.6 V (ON)';
+          elEl.style.color = 'var(--emerald-light)';
+          $('tel-elec-note').textContent = state.faults.noShore120V ? '120V missing — monitoring ΔT...' : 'Comfort Hot 120V element active';
+        } else {
+          elEl.textContent = '0.0 V (OFF)';
+          elEl.style.color = 'var(--text-muted)';
+          $('tel-elec-note').textContent = state.faults.deadMcu ? 'Fail-OFF protects stagnant tank' : 'Element de-energized';
+        }
+
+        const elPm = $('tel-pump');
+        if (state.pumpOn) {
+          elPm.textContent = 'ON (17 W)';
+          elPm.style.color = 'var(--sky-light)';
+          $('tel-pump-note').textContent = state.sPlusVolts > 5 ? 'Driven natively by S3 ECU' : '500 kbps CAN pump keepalive';
+        } else {
+          elPm.textContent = 'OFF (0 W)';
+          elPm.style.color = 'var(--text-muted)';
+          $('tel-pump-note').textContent = state.shoreSaverTripped ? 'Paused: Dead 120V Shore Breaker!' : 'Zero standby drain';
+        }
+
+        // PWM MUX & Scope labels
+        const muxBadge = $('badge-mux-path');
+        if (state.faults.deadMcu) {
+          muxBadge.textContent = 'U4 MUX S=0 • TLC555 HARDWARE FALLBACK';
+          muxBadge.style.background = 'rgba(239, 68, 68, 0.2)';
+          muxBadge.style.color = '#fca5a5';
+          muxBadge.style.borderColor = 'rgba(239, 68, 68, 0.5)';
+        } else {
+          muxBadge.textContent = 'U4 MUX S=1 • ESP32-S3 IO14 (10.00 kHz)';
+          muxBadge.style.background = 'rgba(16, 185, 129, 0.15)';
+          muxBadge.style.color = 'var(--emerald-light)';
+          muxBadge.style.borderColor = 'rgba(16, 185, 129, 0.35)';
+        }
+
+        if (state.fanQ2On && state.fanPwmPct > 0) {
+          $('tel-fan-pct').textContent = `${state.fanPwmPct.toFixed(1)}% Speed`;
+          $('tel-fan-pct').style.color = '#ffffff';
+          $('lbl-scope-vpp').textContent = `3.3V • ${state.fanPwmPct.toFixed(0)}% DUTY`;
+          $('tel-fan-detail').textContent = state.faults.deadMcu
+            ? 'Drag front FAN knob live — TLC555 + R54 (100k) adjusts PWM without MCU!'
+            : (state.fanAutoDetent ? '8-sec sleep-safe proportional auto slew' : 'Manual push-pull 3.3V 10 kHz output');
+        } else {
+          $('tel-fan-pct').textContent = '0.0% (0 RPM Cutoff)';
+          $('tel-fan-pct').style.color = 'var(--text-muted)';
+          $('lbl-scope-vpp').textContent = '0.0V IDLE';
+          $('tel-fan-detail').textContent = (state.cabinSw === 'HEAT' && state.tstatCalling && state.glycolF < 113)
+            ? 'Cold-draft lockout holding Q2 OFF until glycol >= 113°F'
+            : 'Q2 cuts FANOUT_12V for true silent 0 RPM';
+        }
+
+        // E. Rear PCB Live Connector Highlights
+        $('pcb-u1-badge').textContent = state.faults.deadMcu ? 'DEAD 0.0V' : (state.powered ? 'CORE1 RMT OK' : '0.00mA OFF');
+        $('pcb-u1-badge').style.background = state.faults.deadMcu ? '#7f1d1d' : '#064e3b';
+        $('pcb-mux-state').textContent = state.faults.deadMcu ? 'MUX S=0 (TLC555!)' : 'MUX S=1 (ESP32 IO14)';
+        $('pcb-mux-state').style.color = state.faults.deadMcu ? '#fca5a5' : '#34d399';
+        $('pcb-q12-state').textContent = q12GarageLock ? 'Q12 LOCKED (S+=0V!)' : 'Q12 OPEN (BURNER OK)';
+        $('pcb-j1').className = 'conn-box pcb-inspect-trigger' + (state.sPlusVolts > 5 ? ' energized-amber' : '');
+        $('pcb-j2').className = 'conn-box pcb-inspect-trigger' + (state.faults.zone2HotWater ? ' energized-amber' : '');
+        $('pcb-j4').className = 'conn-box pcb-inspect-trigger' + (state.fanQ2On ? ' energized' : '');
+        $('pcb-j5').className = 'conn-box pcb-inspect-trigger' + (state.powered && !state.faults.deadMcu ? ' energized' : '');
+        $('pcb-j6').className = 'conn-box pcb-inspect-trigger' + (state.elecVolts > 5 ? ' energized' : '');
+
+        // F. System State Pill & Narrative
+        const sysPill = $('badge-system-state');
+        const narr = $('live-narrative');
+
+        if (!state.powered) {
+          sysPill.textContent = '0.00 mA HARD AIR-GAP OFF';
+          sysPill.style.color = 'var(--emerald-light)';
+          narr.innerHTML = '<strong>0.00 mA Zero Parasitic Draw:</strong> Buck U3 sits completely isolated behind physical switch air-gaps. Flip <strong>CABIN AIR → HEAT</strong> or <strong>HOT WATER → ON</strong> to wake.';
+        } else if (state.faults.deadMcu) {
+          sysPill.textContent = 'TLC555 HARDWARE LIMP-HOME';
+          sysPill.style.color = '#fca5a5';
+          narr.innerHTML = q12GarageLock
+            ? '<strong>Closed-Garage Q12 Safety Verified:</strong> Even with the ESP32 dead, <strong>Q12</strong> reads 12V directly off SOURCE=ELEC and locks <strong>S+ at 0.0V</strong> so the fuel burner NEVER fires indoors!'
+            : '<strong>Dead-MCU Hardware Takeover:</strong> U4 MUX switched to <strong>TLC555</strong> in 13.1 ms and Q3 Failed-ON. Drag the front <strong>FAN</strong> knob right now—manual speed control (14.7%–100%) still works!';
+        } else if (state.faults.s3Lockout0x17) {
+          sysPill.textContent = 'S3 FAULT 0x17 LOCKOUT';
+          sysPill.style.color = '#fdba74';
+          narr.innerHTML = '<strong>Burner Locked Out (0x17):</strong> Panel flashes diagnostic code. Flip <strong>VENT 3×</strong> (or click <strong>Wi-Fi Portal</strong> top-right) to view plain-English guidance and clear the lockout over CAN.';
+        } else if (state.shoreSaverTripped) {
+          sysPill.textContent = 'NO-SHORE BATTERY SAVER';
+          sysPill.style.color = 'var(--sky-light)';
+          narr.innerHTML = '<strong>31.9 Ah/day Battery Saver Active:</strong> Zero glycol ΔT in 15 min on ELEC → ESP32 paused the CAN circulation pump and is slow-blinking STATUS.';
+        } else if (!localSwActive && state.faults.zone2HotWater) {
+          sysPill.textContent = 'ZONE 2 REMOTE S+ CALL';
+          sysPill.style.color = 'var(--amber-light)';
+          narr.innerHTML = '<strong>2-Panel Awareness:</strong> Local switches are OFF, while Bedroom Zone 2 holds S+ at +12.2V. Schottky D14 wakes U1 for a <strong>dim STATUS double-blip</strong>.';
+        } else if (blowingHot) {
+          sysPill.textContent = 'DELIVERING HYDRONIC HEAT';
+          sysPill.style.color = 'var(--amber-light)';
+          narr.innerHTML = '<strong>Active Hydronic Heating:</strong> Glycol cleared the 113°F cold-draft gate; screen-edge thermal glow scales live with loop temperature and 10 kHz fan duty.';
+        } else if (state.cabinSw === 'HEAT' && !state.tstatCalling && !state.hotWaterSw) {
+          sysPill.textContent = '0-FUEL THERMOSTAT STANDBY';
+          sysPill.style.color = 'var(--emerald-light)';
+          narr.innerHTML = '<strong>True 0-Fuel Standby:</strong> Cabin reached setpoint with HOT WATER OFF—fans cut to 0 RPM and furnace rests instead of burning fuel all night.';
+        } else {
+          sysPill.textContent = 'HYDRONIC LOOP ARMED';
+          sysPill.style.color = '#ffffff';
+          narr.innerHTML = '<strong>Warming Glycol Loop:</strong> S3 burner active; holding cabin fans at silent 0 RPM until coolant reaches 113°F (45°C) so it never blows cold air.';
+        }
+
+        // G. Sync Smartphone Wi-Fi Portal Live Telemetry
+        if (state.portalOpen && !state.faults.deadMcu) {
+          const vP = state.powered ? (13.4 - (state.ampsMa / 1000) * 0.06) : 13.4;
+          const vS = burnerFiring ? (vP - 0.24) : (vP - 0.04);
+          $('p-volts').textContent = `${vP.toFixed(1)}V / ${vS.toFixed(1)}V`;
+          $('p-flame').textContent = `${Math.round(state.flameF)}°F`;
+          const gIn = Math.max(state.outsideF, state.glycolF - (burnerFiring ? 11 : 2));
+          $('p-inout').textContent = `${Math.round(gIn)}° / ${Math.round(state.glycolF)}°F`;
+          $('p-hours').textContent = `${state.burnerHours.toFixed(1)} Burner hrs`;
+
+          const pBox = $('portal-status-box');
+          const pHdr = $('portal-status-hdr');
+          const pMsg = $('portal-status-msg');
+          const pBtn = $('btn-portal-unlock');
+
+          if (state.faults.s3Lockout0x17) {
+            pBox.style.background = 'rgba(124, 45, 18, 0.35)';
+            pBox.style.borderColor = 'rgba(249, 115, 22, 0.6)';
+            pHdr.style.color = '#fdba74';
+            pHdr.textContent = '⚠️ FAULT 0x17: WAXED-FUEL FLAMEOUT LOCKOUT';
+            pMsg.textContent = 'Plain-English Diagnosis: Burner voltage held steady (13.1V), but flame sensor failed to rise during fuel metering. Warm fuel filter/pickup line, then tap below to clear ECU lockout.';
+            pBtn.classList.remove('hidden');
+          } else if (state.shoreSaverTripped) {
+            pBox.style.background = 'rgba(12, 74, 110, 0.35)';
+            pBox.style.borderColor = 'rgba(56, 189, 248, 0.55)';
+            pHdr.style.color = '#7dd3fc';
+            pHdr.textContent = '🔌 120V SHORE BREAKER LOSS DETECTED';
+            pMsg.textContent = 'SOURCE is set to ELEC, but glycol temperature did not rise within 15 minutes. CAN pump paused automatically to save 31.9 Ah/day.';
+            pBtn.classList.add('hidden');
+          } else {
+            pBox.style.background = 'rgba(6, 78, 59, 0.28)';
+            pBox.style.borderColor = 'rgba(16, 185, 129, 0.45)';
+            pHdr.style.color = '#6ee7b7';
+            pHdr.textContent = '● S3 CAN BUS: HEALTHY (500 kbps)';
+            pMsg.textContent = (!localSwActive && state.faults.zone2HotWater)
+              ? 'Remote Notice: Bedroom Panel (Zone 2) is currently holding shared S+ high (+12.2V) for Hot Water.'
+              : 'No active S3 fault codes. Glow plug, fuel metering pump, and coolant delta-T operating normally.';
+            pBtn.classList.add('hidden');
+          }
+        }
+      }
+
+      // --- Initialize Defaults & Start Loop ---
+      updateTempNorm(0.61, false);
+      updateFanNorm(0.0, false);
+      syncSwitchUI();
+      syncFaultButtons();
+      requestAnimationFrame(tickSimulation);
+    });
+  </script>
+</body>
+</html>

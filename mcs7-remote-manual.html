@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCS7 5.5" Wi-Fi Touchscreen Remote Guide | Rixens Enterprises</title>
+    <style>
+        :root {
+            --rixen-red: #c4121a;
+            --rixen-red-dark: #990d13;
+            --rixen-charcoal: #181a1d;
+            --rixen-slate: #2c3036;
+            --ink-primary: #1f2328;
+            --ink-secondary: #4d5562;
+            --ink-muted: #6e7781;
+            --surface-canvas: #eef1f4;
+            --surface-page: #ffffff;
+            --surface-subtle: #f6f8fa;
+            --border-strong: #cfd6de;
+            --border-light: #e2e7ed;
+
+            /* ANSI-Style Manual Callout Palette */
+            --danger-bg: #fef2f2;
+            --danger-border: #dc2626;
+            --danger-ink: #991b1b;
+
+            --warning-bg: #fff7ed;
+            --warning-border: #ea580c;
+            --warning-ink: #9a3412;
+
+            --caution-bg: #fefce8;
+            --caution-border: #ca8a04;
+            --caution-ink: #854d0e;
+
+            --note-bg: #f0f9ff;
+            --note-border: #0284c7;
+            --note-ink: #075985;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: var(--ink-primary);
+            background-color: var(--surface-canvas);
+            line-height: 1.6;
+            font-size: 15.5px;
+        }
+
+        /* Top Utility & Document Bar */
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 58px;
+            background: var(--rixen-charcoal);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 18px;
+            z-index: 1100;
+            border-bottom: 3px solid var(--rixen-red);
+            gap: 12px;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .menu-btn {
+            display: none;
+            background: transparent;
+            border: 1px solid #484f58;
+            color: #ffffff;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .brand-logo {
+            height: 28px;
+            width: auto;
+            display: block;
+        }
+
+        .brand-fallback {
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 1rem;
+            white-space: nowrap;
+        }
+
+        .brand-fallback span { color: var(--rixen-red); }
+
+        .doc-switcher {
+            display: flex;
+            background: #282c32;
+            padding: 3px;
+            border-radius: 6px;
+            border: 1px solid #3b4048;
+            overflow-x: auto;
+        }
+
+        .doc-switcher a {
+            color: #c9d1d9;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 5px 11px;
+            border-radius: 4px;
+            transition: background 0.15s, color 0.15s;
+            white-space: nowrap;
+        }
+
+        .doc-switcher a:hover { color: #ffffff; }
+        .doc-switcher a.active-doc {
+            background: var(--rixen-red);
+            color: #ffffff;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-input {
+            background: #282c32;
+            border: 1px solid #444c56;
+            color: #ffffff;
+            padding: 6px 11px;
+            border-radius: 4px;
+            font-size: 0.83rem;
+            width: 175px;
+        }
+        .search-input::placeholder { color: #8b949e; }
+        .search-input:focus {
+            outline: none;
+            border-color: var(--rixen-red);
+        }
+
+        .btn-print {
+            background: #ffffff;
+            color: var(--rixen-charcoal);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s;
+        }
+        .btn-print:hover { background: #e6eaef; }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            position: fixed;
+            top: 58px;
+            left: 0;
+            bottom: 0;
+            width: 280px;
+            background: #ffffff;
+            border-right: 1px solid var(--border-strong);
+            overflow-y: auto;
+            padding: 20px 16px 40px;
+            z-index: 1000;
+            transition: transform 0.25s ease;
+        }
+
+        .sidebar-meta {
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .doc-badge {
+            display: inline-block;
+            font-size: 0.69rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 2px 7px;
+            border-radius: 3px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-strong);
+            color: var(--ink-secondary);
+            margin-bottom: 6px;
+        }
+
+        .doc-badge.remote-badge {
+            background: #eff6ff;
+            border-color: #93c5fd;
+            color: #1e40af;
+        }
+
+        .doc-badge.installer-badge {
+            background: #fff7ed;
+            border-color: #fdba74;
+            color: #9a3412;
+        }
+
+        .sidebar-title {
+            margin: 0;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--ink-primary);
+        }
+
+        .toc-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .toc-list > li { margin-bottom: 5px; }
+
+        .toc-list a {
+            display: block;
+            text-decoration: none;
+            color: var(--ink-secondary);
+            font-size: 0.87rem;
+            padding: 6px 10px;
+            border-left: 3px solid transparent;
+            border-radius: 0 4px 4px 0;
+            transition: all 0.15s;
+        }
+
+        .toc-list a:hover {
+            background: var(--surface-subtle);
+            color: var(--ink-primary);
+        }
+
+        .toc-list li.active > a {
+            border-left-color: var(--rixen-red);
+            background: #fdf2f2;
+            color: var(--rixen-red-dark);
+            font-weight: 700;
+        }
+
+        .sub-toc {
+            list-style: none;
+            padding: 2px 0 4px 14px;
+            margin: 0;
+        }
+
+        .sub-toc a {
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            color: var(--ink-muted);
+        }
+
+        .sub-toc li.active-sub > a {
+            color: var(--rixen-red);
+            font-weight: 600;
+            border-left-color: var(--rixen-red);
+        }
+
+        /* Main Manual Sheet */
+        .page-wrap {
+            margin-left: 280px;
+            padding: 84px 28px 60px;
+        }
+
+        .manual-sheet {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--surface-page);
+            border: 1px solid var(--border-strong);
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+            padding: 48px 56px;
+        }
+
+        /* Formal Technical Publication Title Block */
+        .pub-header {
+            border-bottom: 3px solid var(--rixen-charcoal);
+            padding-bottom: 22px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .pub-kicker {
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--rixen-red);
+            margin-bottom: 6px;
+        }
+
+        .pub-header h1 {
+            margin: 0;
+            font-size: 1.95rem;
+            line-height: 1.2;
+            color: var(--rixen-charcoal);
+            letter-spacing: -0.01em;
+        }
+
+        .pub-subtitle {
+            margin: 8px 0 0;
+            color: var(--ink-secondary);
+            font-size: 0.96rem;
+            max-width: 560px;
+        }
+
+        .pub-spec-box {
+            border: 1px solid var(--border-strong);
+            background: var(--surface-subtle);
+            padding: 10px 14px;
+            font-size: 0.78rem;
+            line-height: 1.55;
+            color: var(--ink-secondary);
+            min-width: 215px;
+        }
+        .pub-spec-box strong { color: var(--ink-primary); }
+
+        /* Sections & Typography */
+        section.manual-section {
+            margin-bottom: 46px;
+            padding-top: 8px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            border-bottom: 2px solid var(--rixen-charcoal);
+            padding-bottom: 8px;
+            margin-bottom: 18px;
+        }
+
+        .section-num {
+            background: var(--rixen-charcoal);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.82rem;
+            padding: 3px 9px;
+            border-radius: 2px;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+        }
+
+        .section-header h2 {
+            margin: 0;
+            font-size: 1.36rem;
+            color: var(--rixen-charcoal);
+        }
+
+        h3 {
+            font-size: 1.06rem;
+            color: var(--rixen-slate);
+            margin: 26px 0 10px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        p { margin: 0 0 14px; }
+
+        /* Lists, Checklists & Step Procedures */
+        ul.spec-list, ol.step-list {
+            margin: 0 0 18px;
+            padding-left: 22px;
+        }
+        ul.spec-list li, ol.step-list li {
+            margin-bottom: 8px;
+        }
+
+        ul.checklist {
+            list-style: none;
+            padding: 0;
+            margin: 12px 0 20px;
+        }
+        ul.checklist li {
+            position: relative;
+            padding: 8px 12px 8px 36px;
+            border: 1px solid var(--border-light);
+            background: var(--surface-subtle);
+            border-radius: 4px;
+            margin-bottom: 6px;
+        }
+        ul.checklist li::before {
+            content: "☐";
+            position: absolute;
+            left: 12px;
+            top: 6px;
+            font-size: 1.1rem;
+            color: var(--rixen-charcoal);
+            font-weight: 700;
+        }
+
+        ol.procedure-steps {
+            counter-reset: step-counter;
+            list-style: none;
+            padding: 0;
+            margin: 14px 0 20px;
+        }
+        ol.procedure-steps > li {
+            counter-increment: step-counter;
+            position: relative;
+            padding: 10px 14px 10px 46px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+        ol.procedure-steps > li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 12px;
+            top: 10px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--rixen-charcoal);
+            color: #ffffff;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Quick Start / Architecture Cards */
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+            gap: 18px;
+            margin: 18px 0;
+        }
+
+        .quick-card {
+            border: 1px solid var(--border-strong);
+            border-top: 4px solid var(--rixen-red);
+            border-radius: 4px;
+            padding: 16px 18px;
+            background: #ffffff;
+        }
+
+        .quick-card h4 {
+            margin: 0 0 10px;
+            font-size: 0.98rem;
+            color: var(--rixen-charcoal);
+        }
+
+        .quick-card ol, .quick-card ul {
+            margin: 0;
+            padding-left: 20px;
+            font-size: 0.91rem;
+        }
+        .quick-card li { margin-bottom: 6px; }
+
+        /* Standardized ANSI Callouts */
+        .callout {
+            margin: 18px 0;
+            padding: 13px 16px;
+            border-left: 5px solid;
+            border-radius: 0 4px 4px 0;
+            font-size: 0.92rem;
+        }
+        .callout-title {
+            display: block;
+            font-weight: 800;
+            font-size: 0.79rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 4px;
+        }
+        .callout p:last-child { margin-bottom: 0; }
+
+        .callout-danger {
+            background: var(--danger-bg);
+            border-color: var(--danger-border);
+        }
+        .callout-danger .callout-title { color: var(--danger-ink); }
+
+        .callout-warning {
+            background: var(--warning-bg);
+            border-color: var(--warning-border);
+        }
+        .callout-warning .callout-title { color: var(--warning-ink); }
+
+        .callout-caution {
+            background: var(--caution-bg);
+            border-color: var(--caution-border);
+        }
+        .callout-caution .callout-title { color: var(--caution-ink); }
+
+        .callout-note {
+            background: var(--note-bg);
+            border-color: var(--note-border);
+        }
+        .callout-note .callout-title { color: var(--note-ink); }
+
+        /* Manual Tables */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 16px 0 22px;
+        }
+
+        table.manual-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.89rem;
+        }
+
+        table.manual-table th,
+        table.manual-table td {
+            border: 1px solid var(--border-strong);
+            padding: 10px 12px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        table.manual-table thead th {
+            background: var(--rixen-slate);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        table.manual-table tbody tr:nth-child(even) {
+            background: var(--surface-subtle);
+        }
+
+        /* Status & Wire Color Swatches */
+        .swatch {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+            font-size: 0.81rem;
+            padding: 2px 8px;
+            border-radius: 3px;
+            border: 1px solid rgba(0,0,0,0.18);
+            white-space: nowrap;
+        }
+        .swatch-white { background: #f8fafc; color: #334155; }
+        .swatch-blue { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+        .swatch-orange { background: #ffedd5; color: #c2410c; border-color: #fdba74; }
+        .swatch-yellow { background: #fef9c3; color: #854d0e; border-color: #fde047; }
+        .swatch-green { background: #dcfce7; color: #166534; border-color: #86efac; }
+        .swatch-red { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+        .swatch-brown { background: #ede0d4; color: #582f0e; border-color: #ddb892; }
+
+        /* Figures & Graceful Missing-Screenshot Fallback */
+        .manual-figure {
+            margin: 20px 0;
+            border: 1px solid var(--border-strong);
+            background: var(--surface-subtle);
+            padding: 14px;
+            text-align: center;
+            border-radius: 4px;
+        }
+
+        .manual-figure img {
+            max-width: 100%;
+            max-height: 440px;
+            width: auto;
+            height: auto;
+            cursor: zoom-in;
+            border: 1px solid var(--border-light);
+            background: #111;
+            display: inline-block;
+        }
+
+        .img-missing-box {
+            display: none;
+            padding: 26px 18px;
+            border: 2px dashed #94a3b8;
+            background: #ffffff;
+            color: var(--ink-secondary);
+            font-size: 0.85rem;
+            border-radius: 4px;
+        }
+        .img-missing-box code {
+            display: inline-block;
+            margin-top: 4px;
+            background: var(--surface-subtle);
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: var(--rixen-red-dark);
+            font-weight: 700;
+        }
+
+        .manual-figure figcaption {
+            margin-top: 10px;
+            font-size: 0.83rem;
+            color: var(--ink-secondary);
+        }
+        .manual-figure figcaption strong { color: var(--ink-primary); }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 24px;
+            align-items: start;
+            margin: 16px 0;
+        }
+
+        code.ui-key {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-strong);
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.86em;
+            font-weight: 600;
+        }
+
+        a.text-link {
+            color: var(--rixen-red);
+            font-weight: 600;
+            text-decoration: none;
+        }
+        a.text-link:hover { text-decoration: underline; }
+
+        /* Footer Support Block */
+        .manual-footer {
+            margin-top: 48px;
+            padding-top: 22px;
+            border-top: 3px solid var(--rixen-charcoal);
+            display: flex;
+            justify-content: space-between;
+            gap: 24px;
+            flex-wrap: wrap;
+            font-size: 0.87rem;
+            color: var(--ink-secondary);
+        }
+        .manual-footer h4 {
+            margin: 0 0 8px;
+            color: var(--rixen-charcoal);
+            font-size: 0.96rem;
+        }
+        .support-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .support-list li { margin-bottom: 5px; }
+
+        /* Lightbox Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(0, 0, 0, 0.88);
+            padding: 40px 20px;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.open { display: flex; }
+        .modal-content {
+            max-width: 92%;
+            max-height: 88vh;
+            object-fit: contain;
+            border-radius: 4px;
+        }
+        .close-modal {
+            position: absolute;
+            top: 16px;
+            right: 28px;
+            color: #ffffff;
+            font-size: 36px;
+            font-weight: 700;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .search-hidden { display: none !important; }
+
+        /* Responsive Layout */
+        @media (max-width: 1020px) {
+            .menu-btn { display: inline-block; }
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); box-shadow: 4px 0 18px rgba(0,0,0,0.2); }
+            .page-wrap { margin-left: 0; padding: 76px 14px 40px; }
+            .manual-sheet { padding: 28px 22px; }
+            .two-col { grid-template-columns: 1fr; }
+            .search-input { width: 130px; }
+        }
+
+        @media (max-width: 680px) {
+            .search-input { display: none; }
+            .doc-switcher a { padding: 5px 8px; font-size: 0.74rem; }
+        }
+
+        /* =========================================================
+           CLEAN PRINT & SAVE-AS-PDF STYLESHEET
+           ========================================================= */
+        @media print {
+            @page {
+                size: letter;
+                margin: 0.58in 0.58in 0.62in 0.58in;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            body {
+                background: #ffffff !important;
+                font-size: 10pt;
+                line-height: 1.44;
+                color: #000000;
+            }
+
+            .topbar,
+            .sidebar,
+            .modal,
+            .no-print {
+                display: none !important;
+            }
+
+            .page-wrap {
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .manual-sheet {
+                max-width: 100% !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+
+            .pub-header {
+                margin-bottom: 16pt;
+                padding-bottom: 10pt;
+            }
+
+            .pub-header h1 { font-size: 17.5pt; }
+
+            section.manual-section {
+                margin-bottom: 20pt;
+                page-break-inside: auto;
+            }
+
+            .section-header,
+            h2, h3, h4 {
+                page-break-after: avoid;
+                break-after: avoid;
+            }
+
+            .callout,
+            .quick-card,
+            .manual-figure,
+            ol.procedure-steps > li,
+            ul.checklist > li,
+            table.manual-table tr {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            .manual-figure img {
+                max-height: 3.0in !important;
+            }
+
+            a.text-link::after {
+                content: " (" attr(href) ")";
+                font-weight: 400;
+                font-size: 8.5pt;
+                color: #444;
+            }
+            a.internal-doc-link::after {
+                content: "" !important;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="brand-group">
+            <button id="menu-toggle" class="menu-btn" aria-label="Toggle Table of Contents">☰ Contents</button>
+            <a href="https://rixens.com/" target="_blank" rel="noopener" class="brand-fallback">
+                <img src="images/rixenLogo.png" alt="Rixens Enterprises" class="brand-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                <span style="display:none;">RIXEN'S <span>MCS7</span></span>
+            </a>
+            <nav class="doc-switcher" aria-label="Manual Edition">
+                <a href="mcs7-owners-manual.html">MCS7 Owner's Manual</a>
+                <a href="mcs7-remote-manual.html" class="active-doc">Touchscreen Remote</a>
+                <a href="mcs7-installer-manual.html">Installer &amp; Service</a>
+            </nav>
+        </div>
+
+        <div class="topbar-actions">
+            <input type="search" id="manual-search" class="search-input" placeholder="Filter remote / Wi-Fi...">
+            <button type="button" class="btn-print" onclick="window.print()">⎙ Print / Save PDF</button>
+        </div>
+    </header>
+
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-meta">
+            <span class="doc-badge remote-badge">Hardware &amp; Wi-Fi Guide</span>
+            <p class="sidebar-title">5.5" Touchscreen Remote</p>
+        </div>
+        <ul class="toc-list">
+            <li><a href="#sec-1">1. How the Remote Works</a></li>
+            <li><a href="#sec-2">2. Mounting &amp; 12V DC Wiring</a></li>
+            <li><a href="#sec-3">3. Refreshing &amp; Troubleshooting</a></li>
+            <li><a href="#sec-4">4. Re-Pairing Wi-Fi (PIN 3333)</a></li>
+            <li><a href="#sec-5">5. Restoring Kiosk Lock (PIN 1414)</a>
+                <ul class="sub-toc">
+                    <li><a href="#sec-5-1">"Blue Sky" Desktop Fix</a></li>
+                    <li><a href="#sec-5-2">Locking Fully Kiosk Mode</a></li>
+                </ul>
+            </li>
+        </ul>
+    </aside>
+
+    <div class="page-wrap">
+        <main class="manual-sheet">
+
+            <div class="pub-header">
+                <div>
+                    <div class="pub-kicker">Rixens Hydronic Comfort Systems • Wall Display Manual</div>
+                    <h1>5.5" Wi-Fi Touchscreen Remote</h1>
+                    <p class="pub-subtitle">Installation, page refresh, PowerBox Wi-Fi re-pairing, and Fully Kiosk recovery for the MCS7 wall display.</p>
+                </div>
+                <div class="pub-spec-box">
+                    <div><strong>Document:</strong> DOC-MCS7-RMT</div>
+                    <div><strong>Power:</strong> 12V DC (3A Inline Fuse)</div>
+                    <div><strong>Wi-Fi Settings PIN:</strong> <code class="ui-key">3333</code></div>
+                    <div><strong>Kiosk Admin PIN:</strong> <code class="ui-key">1414</code></div>
+                </div>
+            </div>
+
+            <!-- SECTION 1 -->
+            <section id="sec-1" class="manual-section">
+                <div class="section-header">
+                    <span class="section-num">SECTION 1</span>
+                    <h2>How the Touchscreen Remote Works</h2>
+                </div>
+
+                <div class="two-col">
+                    <div>
+                        <p>The Rixens <strong>5.5" Touchscreen Remote</strong> is a dedicated Android wall display locked in <strong>Fully Kiosk Browser</strong>. Rather than hardwiring into your furnace, the screen connects wirelessly over Wi-Fi to your vehicle's <strong>Rixens PowerBox</strong> and displays the live thermostat web page (<code class="ui-key">http://10.10.10.10/</code>).</p>
+
+                        <ul class="spec-list">
+                            <li><strong>Sleep &amp; Wake:</strong> The screen dims automatically after 1 minute of inactivity. Tap once anywhere on the glass to wake it.</li>
+                            <li><strong>Dedicated Local Link:</strong> The remote must stay connected to your PowerBox's <code class="ui-key">RIXEN...</code> Wi-Fi network (10–30 m range). <strong>Never connect the wall remote to home, campground, or Starlink Wi-Fi</strong>, or it will lose sight of your heating system!</li>
+                            <li><strong>Looking for Heating &amp; Hot Water Instructions?</strong> See the <a href="mcs7-owners-manual.html" class="text-link internal-doc-link">MCS7 System Owner's Manual</a> for thermostat buttons, heat sources, and hot water operation.</li>
+                        </ul>
+
+                        <h3>Kit Box Contents</h3>
+                        <ul class="spec-list">
+                            <li>5.5" Touchscreen Remote Display</li>
+                            <li>Wall Mounting Bracket &amp; 4× Fasteners</li>
+                            <li>2-Pin Pluggable Green <code class="ui-key">DC12V</code> Terminal Block</li>
+                            <li>Foam Gasket &amp; QR Reference Stickers</li>
+                        </ul>
+                    </div>
+
+                    <figure class="manual-figure" style="margin:0;">
+                        <img src="images/unboxing.png" alt="MCS7 5.5-inch Touchscreen Remote Box Contents" onerror="handleMissingImg(this)">
+                        <div class="img-missing-box">
+                            <strong>Photo Slot — Remote Box Contents</strong><br>
+                            <code>images/unboxing.png</code>
+                        </div>
+                        <figcaption><strong>Figure 1-1:</strong> 5.5" Touchscreen Remote kit contents.</figcaption>
+                    </figure>
+                </div>
+            </section>
+
+            <!-- SECTION 2 -->
+            <section id="sec-2" class="manual-section">
+                <div class="section-header">
+                    <span class="section-num">SECTION 2</span>
+                    <h2>Wall Mounting &amp; 12V DC Wiring</h2>
+                </div>
+
+                <p>Mount the remote on an interior wall within 33–100 ft (10–30 m) of the Rixens PowerBox, away from water spray or direct heater outlets.</p>
+
+                <figure class="manual-figure">
+                    <img src="images/mounting_template.png" alt="Rear Cutout Dimensions and DC12V Terminal Location" onerror="handleMissingImg(this)">
+                    <div class="img-missing-box">
+                        <strong>Diagram Slot — Rear Mounting Template &amp; DC12V Pinout</strong><br>
+                        Drop mounting template graphic (PDF p. 16) into: <code>images/mounting_template.png</code>
+                    </div>
+                    <figcaption><strong>Figure 2-1:</strong> Rear boss cutout dimensions (inches) and 12V DC power connector.</figcaption>
+                </figure>
+
+                <div class="table-wrap">
+                    <table class="manual-table">
+                        <thead>
+                            <tr>
+                                <th style="width:32%">Item</th>
+                                <th>Specification</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Wall Cutout / Rear Boss</strong></td>
+                                <td><strong>2.17 in.</strong> outer boss width (<strong>1.65 in.</strong> inner) × <strong>1.85 in.</strong> height × <strong>0.79 in.</strong> depth (<strong>0.08 in.</strong> step).</td>
+                            </tr>
+                            <tr>
+                                <td><strong>12V DC Power Input</strong></td>
+                                <td>Land 12V DC house power and ground on the lower green pluggable terminal marked <code class="ui-key">DC12V (+ / -)</code>. Protect the positive lead with a <strong>3-AMP inline fuse</strong>.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Upper Connector (<code class="ui-key">A / B</code>)</strong></td>
+                                <td>Labeled <em>NOT USED</em>—leave disconnected. Do not apply 12V power to the upper port.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- SECTION 3 -->
+            <section id="sec-3" class="manual-section">
+                <div class="section-header">
+                    <span class="section-num">SECTION 3</span>
+                    <h2>Refreshing the Screen &amp; Quick Symptom Guide</h2>
+                </div>
+
+                <p>Because the remote displays a live webpage from the PowerBox, 90% of screen hiccups are solved by refreshing the page or reconnecting to the <code class="ui-key">RIXEN...</code> Wi-Fi network.</p>
+
+                <div class="table-wrap">
+                    <table class="manual-table">
+                        <thead>
+                            <tr>
+                                <th style="width:30%">What You See on Screen</th>
+                                <th style="width:28%">What It Means</th>
+                                <th>How to Fix It</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Screen appears stuck or buttons don't update</strong></td>
+                                <td>Browser page lost sync after a brief power dip.</td>
+                                <td><strong>Refresh the Page:</strong> If the left-edge Fully Kiosk drawer is accessible, swipe right from the left bezel and tap <strong>Goto Start URL</strong> (Reload Start URL now). Otherwise, cycle 12V power to the screen (or pull/reinsert its 3A fuse) to reboot cleanly onto <code class="ui-key">http://10.10.10.10/</code>.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>"Webpage not available" or black browser error</strong></td>
+                                <td>Fully Kiosk is running properly, but Wi-Fi is <strong>not connected</strong> to the PowerBox (often connected to home Wi-Fi instead, or PowerBox lacks 12V power).</td>
+                                <td>1. Confirm the main MCS7 PowerBox has 12V power.<br>2. Follow <strong><a href="#sec-4" class="text-link internal-doc-link">Section 4 (PIN 3333)</a></strong> below to reconnect the screen to your <code class="ui-key">RIXEN...</code> Wi-Fi network (and forget home/campground Wi-Fi networks).</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Blue sky / clouds wallpaper with a gear icon</strong></td>
+                                <td>The Android tablet exited Fully Kiosk onto the stock Android home screen.</td>
+                                <td>Follow <strong><a href="#sec-5-1" class="text-link internal-doc-link">Section 5.1 ("Blue Sky" Recovery)</a></strong> below to relaunch Fully Kiosk and lock it as the **Always** home app.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>White sliding menu visible on left side ("Fully Kiosk Browser")</strong></td>
+                                <td>Kiosk Mode lockdown toggle was turned off.</td>
+                                <td>Follow <strong><a href="#sec-5-2" class="text-link internal-doc-link">Section 5.2 (Locking Kiosk Mode)</a></strong> below to re-enable single-app lockdown.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Completely dark / dead screen (won't wake on tap)</strong></td>
+                                <td>No 12V DC power reaching display.</td>
+                                <td>Verify main RV 12V battery disconnect is ON and check the <strong>3-AMP inline fuse</strong> behind the display.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- SECTION 4 -->
+            <section id="sec-4" class="manual-section">
+                <div class="section-header">
+                    <span class="section-num">SECTION 4</span>
+                    <h2>Re-Pairing the Remote to PowerBox Wi-Fi (PIN 3333)</h2>
+                </div>
+
+                <p>Use this procedure whenever:</p>
+                <ul class="spec-list">
+                    <li>Someone accidentally connected the remote to <strong>home, shop, or campground Wi-Fi</strong> instead of the vehicle's PowerBox.</li>
+                    <li>You changed the Wi-Fi network name (SSID) or password inside <strong>Menu → Settings → Wi-Fi Setup</strong>.</li>
+                    <li>You are pairing a brand-new replacement touchscreen remote to an existing PowerBox.</li>
+                </ul>
+
+                <div class="callout callout-caution">
+                    <span class="callout-title">Important — Forget Home Wi-Fi Networks on the Remote</span>
+                    <p>If your wall remote has saved your home Wi-Fi password, it may try to hop onto your house router whenever parked in the driveway—causing <em>"Webpage not available"</em> errors! While in the Android Wi-Fi screen below, tap any saved home/campground network and tap <strong>Forget</strong> so the remote only remembers <code class="ui-key">RIXEN...</code>.</p>
+                </div>
+
+                <ol class="procedure-steps">
+                    <li>From any screen inside Kiosk Mode, <strong>double-tap the top-left corner</strong>, then immediately <strong>double-tap the bottom-right corner</strong>.</li>
+                    <li>When the <em>Enter Kiosk PIN</em> box pops up, enter <code class="ui-key">3333</code> and tap <strong>OK</strong>. This opens the Android <strong>Wi-Fi</strong> settings menu directly.</li>
+                    <li>Confirm <strong>Use Wi-Fi</strong> is toggled ON. Select your PowerBox network beginning with <code class="ui-key">RIXEN</code> (followed by your control box serial ID).</li>
+                    <li>Enter your PowerBox WPA2 password (factory default is <code class="ui-key">12341234</code>; case-sensitive) and connect.</li>
+                    <li>If any home or campground networks appear under <em>Saved networks</em>, tap them and choose <strong>Forget</strong>.</li>
+                    <li>Once your <code class="ui-key">RIXEN...</code> network reads <strong>Connected</strong>, tap the <strong>Back Arrow (<code class="ui-key">←</code>)</strong> at the top-left of the Wi-Fi screen to return directly to the MCS7 thermostat.</li>
+                </ol>
+
+                <figure class="manual-figure">
+                    <img src="images/placeholder_wifi.jpg" alt="Corner Double-Tap Gesture, PIN 3333 Entry, and Android Wi-Fi Screen" onerror="handleMissingImg(this)">
+                    <div class="img-missing-box">
+                        <strong>Screenshot Slot — Corner Double-Tap &amp; PIN 3333 Wi-Fi Pairing</strong><br>
+                        Drop your Wi-Fi pairing graphic into: <code>images/placeholder_wifi.jpg</code>
+                    </div>
+                    <figcaption><strong>Figure 4-1:</strong> Double-tap Top-Left → Double-tap Bottom-Right → Enter PIN <code class="ui-key">3333</code> → Connect to <code class="ui-key">RIXEN...</code> → Tap <code class="ui-key">←</code>.</figcaption>
+                </figure>
+            </section>
+
+            <!-- SECTION 5 (NEW FROM kioskModeGuide.pdf & mcs7RemoteAndroidHomeScreen.pdf) -->
+            <section id="sec-5" class="manual-section">
+                <div class="section-header">
+                    <span class="section-num">SECTION 5</span>
+                    <h2>Advanced Recovery: Android Desktop &amp; Kiosk Lock (PIN 1414)</h2>
+                </div>
+
+                <div class="callout callout-note">
+                    <span class="callout-title">Quick PIN Reference (Corner Double-Tap Gesture)</span>
+                    <p>After double-tapping the <strong>top-left</strong> then <strong>bottom-right</strong> corners:<br>
+                    • <strong>PIN <code class="ui-key">3333</code></strong> → Opens <strong>Android Wi-Fi Settings</strong> (for pairing to <code class="ui-key">RIXEN...</code>).<br>
+                    • <strong>PIN <code class="ui-key">1414</code></strong> → Opens <strong>Fully Kiosk Browser Admin Settings</strong> (technicians only).</p>
+                </div>
+
+                <h3 id="sec-5-1">5.1 Fixing a "Blue Sky" Android Home Screen</h3>
+                <p>If the touchscreen displays a blue sky and clouds wallpaper instead of the black MCS7 thermostat, Fully Kiosk needs to be relaunched and set as the permanent Android Home app:</p>
+
+                <ol class="procedure-steps">
+                    <li><strong>Open App Tray:</strong> Swipe up from the bottom edge of the blue-sky screen to reveal installed Android apps.</li>
+                    <li><strong>Launch Fully Kiosk:</strong> Tap the <code class="ui-key">f</code> (<strong>Fully Kiosk</strong>) icon.</li>
+                    <li><strong>Confirm Kiosk Prompt:</strong> If asked <em>"Switch Kiosk Mode on?"</em>, tap <strong>YES</strong>.</li>
+                    <li><strong>Select Home Launcher:</strong> When Android displays <em>"Use Quickstep as Home"</em>, look under <em>Use a different app</em> and tap <strong>Fully Kiosk Browser</strong>.</li>
+                    <li><strong>Lock as "Always":</strong> If a <em>"Hmmm... One more try!"</em> dialog appears, tap <strong>RETRY</strong>, then on <em>"Use Fully Kiosk Browser as Home"</em> tap <strong>Always</strong> (do <em>not</em> tap "Just once"). Your MCS7 thermostat will lock back onto the screen.</li>
+                </ol>
+
+                <figure class="manual-figure">
+                    <img src="images/kiosk_bluesky_recovery.png" alt="Recovering from Android Blue Sky Home Screen into Fully Kiosk" onerror="handleMissingImg(this)">
+                    <div class="img-missing-box">
+                        <strong>Screenshot Slot — Blue Sky Android Home Screen Recovery</strong><br>
+                        Drop graphic from <code>mcs7RemoteAndroidHomeScreen.pdf</code> into: <code>images/kiosk_bluesky_recovery.png</code>
+                    </div>
+                    <figcaption><strong>Figure 5-1:</strong> Swiping up from the Android desktop and setting Fully Kiosk Browser to <strong>Always</strong>.</figcaption>
+                </figure>
+
+                <h3 id="sec-5-2">5.2 Re-Locking Kiosk Mode If the Side Drawer Is Unlocked</h3>
+                <p>If the white Fully Kiosk sliding menu (<em>Settings, Goto Start URL, Exit Fully</em>) appears when swiping from the left edge, Kiosk Mode lockdown is currently disabled:</p>
+
+                <ol class="procedure-steps">
+                    <li>In the white Fully Kiosk left-hand menu, tap <strong>Settings</strong> → tap <strong>Kiosk Mode (PLUS)</strong>. (If prompted for an admin PIN, enter <code class="ui-key">1414</code>.)</li>
+                    <li>Toggle <strong>Enable Kiosk Mode</strong> ON (top switch).</li>
+                    <li>Tap the Android <strong>Back</strong> arrow to exit settings, then tap <strong>YES</strong> on <em>"Switch Kiosk Mode on?"</em>.</li>
+                    <li>Select <strong>Fully Kiosk Browser</strong> → tap <strong>RETRY</strong> if prompted → tap <strong>Always</strong> when asked <em>"Use Fully Kiosk Browser as Home"</em>.</li>
+                </ol>
+
+                <figure class="manual-figure">
+                    <img src="images/kiosk_lock_steps.png" alt="Enabling Kiosk Mode Lockdown in Fully Kiosk Settings" onerror="handleMissingImg(this)">
+                    <div class="img-missing-box">
+                        <strong>Screenshot Slot — Enabling Kiosk Mode Lockdown</strong><br>
+                        Drop graphic from <code>kioskModeGuide.pdf</code> into: <code>images/kiosk_lock_steps.png</code>
+                    </div>
+                    <figcaption><strong>Figure 5-2:</strong> Re-enabling Kiosk Mode lockdown so the thermostat stays permanently pinned.</figcaption>
+                </figure>
+
+                <footer class="manual-footer">
+                    <div>
+                        <h4>Rixens Enterprises, Inc. — Technical &amp; Customer Support</h4>
+                        <ul class="support-list">
+                            <li><strong>Toll-Free Support (M–F, 8 AM – 5 PM PT):</strong> (800) 925-6260</li>
+                            <li><strong>Main Office (Sandy, Oregon):</strong> (503) 668-6090 <em>(New Upfitters: Ext. 007)</em></li>
+                            <li><strong>After-Hours Emergency Tech Support (Call or Text):</strong> (503) 744-2408</li>
+                            <li><strong>Email &amp; Learning Center:</strong> <a href="mailto:contact@rixens.com" class="text-link">contact@rixens.com</a> • <a href="https://rixens.com/pages/learning-center" target="_blank" rel="noopener" class="text-link">rixens.com/pages/learning-center</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Factory Location</h4>
+                        <p style="margin:0;">37600 C Ruben Ln.<br>Sandy, OR 97055<br>Est. 1985 • www.rixens.com</p>
+                    </div>
+                </footer>
+            </section>
+
+        </main>
+    </div>
+
+    <div id="image-modal" class="modal" role="dialog" aria-label="Expanded Image View">
+        <span class="close-modal" aria-label="Close">&times;</span>
+        <img class="modal-content" id="expanded-img" alt="">
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // 1. Mobile sidebar toggle
+            const menuBtn = document.getElementById("menu-toggle");
+            const sidebar = document.getElementById("sidebar");
+            if (menuBtn && sidebar) {
+                menuBtn.addEventListener("click", () => sidebar.classList.toggle("open"));
+                sidebar.querySelectorAll("a").forEach(link => {
+                    link.addEventListener("click", () => {
+                        if (window.innerWidth <= 1020) sidebar.classList.remove("open");
+                    });
+                });
+            }
+
+            // 2. Scroll-spy active section highlighting
+            const sections = document.querySelectorAll("section.manual-section[id]");
+            const subHeadings = document.querySelectorAll("h3[id]");
+            const topNavItems = document.querySelectorAll(".toc-list > li");
+            const subNavItems = document.querySelectorAll(".sub-toc > li");
+
+            const updateActiveNav = () => {
+                let activeSec = "";
+                let activeSub = "";
+                const offset = 135;
+
+                sections.forEach(sec => {
+                    if (window.scrollY >= sec.offsetTop - offset) {
+                        activeSec = sec.id;
+                    }
+                });
+
+                subHeadings.forEach(sub => {
+                    if (window.scrollY >= sub.offsetTop - offset) {
+                        activeSub = sub.id;
+                    }
+                });
+
+                topNavItems.forEach(li => {
+                    const a = li.querySelector(":scope > a");
+                    li.classList.toggle("active", Boolean(a && a.getAttribute("href") === `#${activeSec}`));
+                });
+
+                subNavItems.forEach(li => {
+                    const a = li.querySelector("a");
+                    li.classList.toggle("active-sub", Boolean(a && a.getAttribute("href") === `#${activeSub}`));
+                });
+            };
+
+            window.addEventListener("scroll", updateActiveNav, { passive: true });
+            updateActiveNav();
+
+            // 3. Quick Section Filter / Search
+            const searchInput = document.getElementById("manual-search");
+            if (searchInput) {
+                searchInput.addEventListener("input", (e) => {
+                    const q = e.target.value.trim().toLowerCase();
+                    sections.forEach(sec => {
+                        if (!q) {
+                            sec.classList.remove("search-hidden");
+                        } else {
+                            const match = sec.innerText.toLowerCase().includes(q);
+                            sec.classList.toggle("search-hidden", !match);
+                        }
+                    });
+                });
+            }
+
+            // 4. Image Lightbox Modal
+            const modal = document.getElementById("image-modal");
+            const modalImg = document.getElementById("expanded-img");
+            const closeBtn = document.querySelector(".close-modal");
+
+            document.querySelectorAll(".manual-figure img").forEach(img => {
+                img.addEventListener("click", () => {
+                    if (img.style.display === "none") return;
+                    modalImg.src = img.src;
+                    modalImg.alt = img.alt;
+                    modal.classList.add("open");
+                });
+            });
+
+            const closeModal = () => modal.classList.remove("open");
+            if (closeBtn) closeBtn.addEventListener("click", closeModal);
+            if (modal) {
+                modal.addEventListener("click", (e) => {
+                    if (e.target === modal) closeModal();
+                });
+            }
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") closeModal();
+            });
+        });
+
+        // Graceful handler when local screenshot files haven't been dropped into images/ yet
+        function handleMissingImg(imgEl) {
+            imgEl.style.display = "none";
+            const fallback = imgEl.parentElement.querySelector(".img-missing-box");
+            if (fallback) fallback.style.display = "block";
+        }
+    </script>
+</body>
+</html>
