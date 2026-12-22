@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCS7 Installation, Wiring &amp; Firmware Manual | Rixens Enterprises</title>
+    <style>
+        :root {
+            --rixen-red: #c4121a;
+            --rixen-red-dark: #990d13;
+            --rixen-charcoal: #181a1d;
+            --rixen-slate: #2c3036;
+            --ink-primary: #1f2328;
+            --ink-secondary: #4d5562;
+            --ink-muted: #6e7781;
+            --surface-canvas: #eef1f4;
+            --surface-page: #ffffff;
+            --surface-subtle: #f6f8fa;
+            --border-strong: #cfd6de;
+            --border-light: #e2e7ed;
+
+            /* ANSI-Style Manual Callout Palette */
+            --danger-bg: #fef2f2;
+            --danger-border: #dc2626;
+            --danger-ink: #991b1b;
+
+            --warning-bg: #fff7ed;
+            --warning-border: #ea580c;
+            --warning-ink: #9a3412;
+
+            --caution-bg: #fefce8;
+            --caution-border: #ca8a04;
+            --caution-ink: #854d0e;
+
+            --note-bg: #f0f9ff;
+            --note-border: #0284c7;
+            --note-ink: #075985;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: var(--ink-primary);
+            background-color: var(--surface-canvas);
+            line-height: 1.6;
+            font-size: 15.5px;
+        }
+
+        /* Top Utility & Document Bar */
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 58px;
+            background: var(--rixen-charcoal);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 18px;
+            z-index: 1100;
+            border-bottom: 3px solid var(--rixen-red);
+            gap: 12px;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .menu-btn {
+            display: none;
+            background: transparent;
+            border: 1px solid #484f58;
+            color: #ffffff;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .brand-logo {
+            height: 28px;
+            width: auto;
+            display: block;
+        }
+
+        .brand-fallback {
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 1rem;
+            white-space: nowrap;
+        }
+
+        .brand-fallback span { color: var(--rixen-red); }
+
+        .doc-switcher {
+            display: flex;
+            background: #282c32;
+            padding: 3px;
+            border-radius: 6px;
+            border: 1px solid #3b4048;
+            overflow-x: auto;
+        }
+
+        .doc-switcher a {
+            color: #c9d1d9;
+            text-decoration: none;
+            font-size: 0.79rem;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: background 0.15s, color 0.15s;
+            white-space: nowrap;
+        }
+
+        .doc-switcher a:hover { color: #ffffff; }
+        .doc-switcher a.active-doc {
+            background: var(--rixen-red);
+            color: #ffffff;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-input {
+            background: #282c32;
+            border: 1px solid #444c56;
+            color: #ffffff;
+            padding: 6px 11px;
+            border-radius: 4px;
+            font-size: 0.83rem;
+            width: 175px;
+        }
+        .search-input::placeholder { color: #8b949e; }
+        .search-input:focus {
+            outline: none;
+            border-color: var(--rixen-red);
+        }
+
+        .btn-print {
+            background: #ffffff;
+            color: var(--rixen-charcoal);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s;
+        }
+        .btn-print:hover { background: #e6eaef; }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            position: fixed;
+            top: 58px;
+            left: 0;
+            bottom: 0;
+            width: 280px;
+            background: #ffffff;
+            border-right: 1px solid var(--border-strong);
+            overflow-y: auto;
+            padding: 20px 16px 40px;
+            z-index: 1000;
+            transition: transform 0.25s ease;
+        }
+
+        .sidebar-meta {
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .doc-badge {
+            display: inline-block;
+            font-size: 0.69rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 2px 7px;
+            border-radius: 3px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-strong);
+            color: var(--ink-secondary);
+            margin-bottom: 6px;
+        }
+
+        .doc-badge.remote-badge {
+            background: #eff6ff;
+            border-color: #93c5fd;
+            color: #1e40af;
+        }
+
+        .doc-badge.installer-badge {
+            background: #fff7ed;
+            border-color: #fdba74;
+            color: #9a3412;
+        }
+
+        .sidebar-title {
+            margin: 0;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--ink-primary);
+        }
+
+        .toc-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .toc-list > li { margin-bottom: 5px; }
+
+        .toc-list a {
+            display: block;
+            text-decoration: none;
+            color: var(--ink-secondary);
+            font-size: 0.86rem;
+            padding: 6px 10px;
+            border-left: 3px solid transparent;
+            border-radius: 0 4px 4px 0;
+            transition: all 0.15s;
+        }
+
+        .toc-list a:hover {
+            background: var(--surface-subtle);
+            color: var(--ink-primary);
+        }
+
+        .toc-list li.active > a {
+            border-left-color: var(--rixen-red);
+            background: #fdf2f2;
+            color: var(--rixen-red-dark);
+            font-weight: 700;
+        }
+
+        .sub-toc {
+            list-style: none;
+            padding: 2px 0 4px 14px;
+            margin: 0;
+        }
+
+        .sub-toc a {
+            font-size: 0.79rem;
+            padding: 4px 10px;
+            color: var(--ink-muted);
+        }
+
+        .sub-toc li.active-sub > a {
+            color: var(--rixen-red);
+            font-weight: 600;
+            border-left-color: var(--rixen-red);
+        }
+
+        /* Main Manual Sheet */
+        .page-wrap {
+            margin-left: 280px;
+            padding: 84px 28px 60px;
+        }
+
+        .page-wrap.hub-wrap {
+            margin-left: 0;
+            padding: 86px 24px 60px;
+        }
+
+        .manual-sheet {
+            max-width: 920px;
+            margin: 0 auto;
+            background: var(--surface-page);
+            border: 1px solid var(--border-strong);
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+            padding: 48px 56px;
+        }
+
+        /* Formal Technical Publication Title Block */
+        .pub-header {
+            border-bottom: 3px solid var(--rixen-charcoal);
+            padding-bottom: 22px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .pub-kicker {
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--rixen-red);
+            margin-bottom: 6px;
+        }
+
+        .pub-header h1 {
+            margin: 0;
+            font-size: 1.95rem;
+            line-height: 1.2;
+            color: var(--rixen-charcoal);
+            letter-spacing: -0.01em;
+        }
+
+        .pub-subtitle {
+            margin: 8px 0 0;
+            color: var(--ink-secondary);
+            font-size: 0.96rem;
+            max-width: 570px;
+        }
+
+        .pub-spec-box {
+            border: 1px solid var(--border-strong);
+            background: var(--surface-subtle);
+            padding: 10px 14px;
+            font-size: 0.78rem;
+            line-height: 1.55;
+            color: var(--ink-secondary);
+            min-width: 220px;
+        }
+        .pub-spec-box strong { color: var(--ink-primary); }
+
+        /* Sections & Typography */
+        section.manual-section {
+            margin-bottom: 46px;
+            padding-top: 8px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            border-bottom: 2px solid var(--rixen-charcoal);
+            padding-bottom: 8px;
+            margin-bottom: 18px;
+        }
+
+        .section-num {
+            background: var(--rixen-charcoal);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.82rem;
+            padding: 3px 9px;
+            border-radius: 2px;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+        }
+
+        .section-header h2 {
+            margin: 0;
+            font-size: 1.36rem;
+            color: var(--rixen-charcoal);
+        }
+
+        h3 {
+            font-size: 1.06rem;
+            color: var(--rixen-slate);
+            margin: 26px 0 10px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        p { margin: 0 0 14px; }
+
+        /* Collapsible Technical Drawers (Progressive Disclosure) */
+        details.tech-drawer {
+            border: 1px solid var(--border-strong);
+            border-radius: 5px;
+            background: #ffffff;
+            margin: 18px 0;
+            overflow: hidden;
+        }
+        details.tech-drawer > summary {
+            background: var(--surface-subtle);
+            padding: 13px 18px;
+            font-weight: 700;
+            font-size: 0.96rem;
+            color: var(--rixen-charcoal);
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            user-select: none;
+        }
+        details.tech-drawer > summary::-webkit-details-marker { display: none; }
+        details.tech-drawer > summary::after {
+            content: "+ Expand Reference";
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--rixen-red);
+            background: #ffffff;
+            border: 1px solid var(--border-strong);
+            padding: 3px 9px;
+            border-radius: 3px;
+            white-space: nowrap;
+        }
+        details.tech-drawer[open] > summary {
+            border-bottom: 1px solid var(--border-strong);
+        }
+        details.tech-drawer[open] > summary::after {
+            content: "− Collapse";
+            color: var(--ink-secondary);
+        }
+        .drawer-body {
+            padding: 18px 20px;
+        }
+
+        /* Lists, Checklists & Step Procedures */
+        ul.spec-list, ol.step-list {
+            margin: 0 0 18px;
+            padding-left: 22px;
+        }
+        ul.spec-list li, ol.step-list li {
+            margin-bottom: 8px;
+        }
+
+        ul.checklist {
+            list-style: none;
+            padding: 0;
+            margin: 12px 0 20px;
+        }
+        ul.checklist li {
+            position: relative;
+            padding: 8px 12px 8px 36px;
+            border: 1px solid var(--border-light);
+            background: var(--surface-subtle);
+            border-radius: 4px;
+            margin-bottom: 6px;
+        }
+        ul.checklist li::before {
+            content: "☐";
+            position: absolute;
+            left: 12px;
+            top: 6px;
+            font-size: 1.1rem;
+            color: var(--rixen-charcoal);
+            font-weight: 700;
+        }
+
+        ol.procedure-steps {
+            counter-reset: step-counter;
+            list-style: none;
+            padding: 0;
+            margin: 14px 0 20px;
+        }
+        ol.procedure-steps > li {
+            counter-increment: step-counter;
+            position: relative;
+            padding: 10px 14px 10px 46px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+        ol.procedure-steps > li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 12px;
+            top: 10px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--rixen-charcoal);
+            color: #ffffff;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Quick Start / Hub Cards */
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+            margin: 18px 0;
+        }
+
+        .quick-card {
+            border: 1px solid var(--border-strong);
+            border-top: 4px solid var(--rixen-red);
+            border-radius: 4px;
+            padding: 18px 20px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .quick-card h4 {
+            margin: 0 0 10px;
+            font-size: 1.02rem;
+            color: var(--rixen-charcoal);
+        }
+
+        .quick-card ol, .quick-card ul {
+            margin: 0;
+            padding-left: 20px;
+            font-size: 0.91rem;
+        }
+        .quick-card li { margin-bottom: 6px; }
+
+        .hub-btn {
+            display: inline-block;
+            margin-top: 14px;
+            background: var(--rixen-charcoal);
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.86rem;
+            padding: 9px 14px;
+            border-radius: 4px;
+            text-align: center;
+            transition: background 0.15s;
+        }
+        .hub-btn:hover { background: var(--rixen-red); }
+        .hub-btn.primary-btn { background: var(--rixen-red); }
+        .hub-btn.primary-btn:hover { background: var(--rixen-red-dark); }
+
+        .chip-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 14px 0 28px;
+        }
+        .jump-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-strong);
+            color: var(--ink-primary);
+            text-decoration: none;
+            font-size: 0.86rem;
+            font-weight: 600;
+            padding: 8px 13px;
+            border-radius: 20px;
+            transition: all 0.15s;
+        }
+        .jump-chip:hover {
+            border-color: var(--rixen-red);
+            background: #fdf2f2;
+            color: var(--rixen-red-dark);
+        }
+
+        /* Standardized ANSI Callouts */
+        .callout {
+            margin: 18px 0;
+            padding: 13px 16px;
+            border-left: 5px solid;
+            border-radius: 0 4px 4px 0;
+            font-size: 0.92rem;
+        }
+        .callout-title {
+            display: block;
+            font-weight: 800;
+            font-size: 0.79rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 4px;
+        }
+        .callout p:last-child { margin-bottom: 0; }
+
+        .callout-danger {
+            background: var(--danger-bg);
+            border-color: var(--danger-border);
+        }
+        .callout-danger .callout-title { color: var(--danger-ink); }
+
+        .callout-warning {
+            background: var(--warning-bg);
+            border-color: var(--warning-border);
+        }
+        .callout-warning .callout-title { color: var(--warning-ink); }
+
+        .callout-caution {
+            background: var(--caution-bg);
+            border-color: var(--caution-border);
+        }
+        .callout-caution .callout-title { color: var(--caution-ink); }
+
+        .callout-note {
+            background: var(--note-bg);
+            border-color: var(--note-border);
+        }
+        .callout-note .callout-title { color: var(--note-ink); }
+
+        /* Manual Tables */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 16px 0 22px;
+        }
+
+        table.manual-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        table.manual-table th,
+        table.manual-table td {
+            border: 1px solid var(--border-strong);
+            padding: 9px 11px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        table.manual-table thead th {
+            background: var(--rixen-slate);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.79rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        table.manual-table tbody tr:nth-child(even) {
+            background: var(--surface-subtle);
+        }
+
+        /* Status & Wire Color Swatches */
+        .swatch {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            padding: 2px 8px;
+            border-radius: 3px;
+            border: 1px solid rgba(0,0,0,0.18);
+            white-space: nowrap;
+        }
+        .swatch-white { background: #f8fafc; color: #334155; }
+        .swatch-blue { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+        .swatch-orange { background: #ffedd5; color: #c2410c; border-color: #fdba74; }
+        .swatch-yellow { background: #fef9c3; color: #854d0e; border-color: #fde047; }
+        .swatch-green { background: #dcfce7; color: #166534; border-color: #86efac; }
+        .swatch-red { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+        .swatch-brown { background: #ede0d4; color: #582f0e; border-color: #ddb892; }
+        .swatch-black { background: #1f2328; color: #ffffff; border-color: #000000; }
+        .swatch-gray { background: #e5e7eb; color: #374151; border-color: #9ca3af; }
+        .swatch-purple { background: #f3e8ff; color: #6b21a8; border-color: #d8b4fe; }
+
+        /* Figures & Graceful Missing-Screenshot Fallback */
+        .manual-figure {
+            margin: 20px 0;
+            border: 1px solid var(--border-strong);
+            background: var(--surface-subtle);
+            padding: 14px;
+            text-align: center;
+            border-radius: 4px;
+        }
+
+        .manual-figure img {
+            max-width: 100%;
+            max-height: 440px;
+            width: auto;
+            height: auto;
+            cursor: zoom-in;
+            border: 1px solid var(--border-light);
+            background: #ffffff;
+            display: inline-block;
+        }
+
+        .img-missing-box {
+            display: none;
+            padding: 26px 18px;
+            border: 2px dashed #94a3b8;
+            background: #ffffff;
+            color: var(--ink-secondary);
+            font-size: 0.85rem;
+            border-radius: 4px;
+        }
+        .img-missing-box code {
+            display: inline-block;
+            margin-top: 4px;
+            background: var(--surface-subtle);
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: var(--rixen-red-dark);
+            font-weight: 700;
+        }
+
+        .manual-figure figcaption {
+            margin-top: 10px;
+            font-size: 0.83rem;
+            color: var(--ink-secondary);
+        }
+        .manual-figure figcaption strong { color: var(--ink-primary); }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 24px;
+            align-items: start;
+            margin: 16px 0;
+        }
+
+        code.ui-key {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-strong);
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.86em;
+            font-weight: 600;
+        }
+
+        a.text-link {
+            color: var(--rixen-red);
+            font-weight: 600;
+            text-decoration: none;
+        }
+        a.text-link:hover { text-decoration: underline; }
+
+        /* Footer Support Block */
+        .manual-footer {
+            margin-top: 48px;
+            padding-top: 22px;
+            border-top: 3px solid var(--rixen-charcoal);
+            display: flex;
+            justify-content: space-between;
+            gap: 24px;
+            flex-wrap: wrap;
+            font-size: 0.87rem;
+            color: var(--ink-secondary);
+        }
+        .manual-footer h4 {
+            margin: 0 0 8px;
+            color: var(--rixen-charcoal);
+            font-size: 0.96rem;
+        }
+        .support-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .support-list li { margin-bottom: 5px; }
+
+        /* Lightbox Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(0, 0, 0, 0.88);
+            padding: 40px 20px;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.open { display: flex; }
+        .modal-content {
+            max-width: 92%;
+            max-height: 88vh;
+            object-fit: contain;
+            border-radius: 4px;
+            background: #ffffff;
+        }
+        .close-modal {
+            position: absolute;
+            top: 16px;
+            right: 28px;
+            color: #ffffff;
+            font-size: 36px;
+            font-weight: 700;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .search-hidden { display: none !important; }
+
+        /* Responsive Layout */
+        @media (max-width: 1060px) {
+            .menu-btn { display: inline-block; }
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); box-shadow: 4px 0 18px rgba(0,0,0,0.2); }
+            .page-wrap { margin-left: 0; padding: 76px 14px 40px; }
+            .manual-sheet { padding: 28px 20px; }
+            .two-col { grid-template-columns: 1fr; }
+            .search-input { width: 130px; }
+        }
+
+        @media (max-width: 720px) {
+            .search-input { display: none; }
+            .doc-switcher a { padding: 5px 7px; font-size: 0.73rem; }
+        }
+
+        /* =========================================================
+           CLEAN PRINT & SAVE-AS-PDF STYLESHEET
+           ========================================================= */
+        @media print {
+            @page {
+                size: letter;
+                margin: 0.55in 0.55in 0.6in 0.55in;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            body {
+                background: #ffffff !important;
+                font-size: 9.8pt;
+                line-height: 1.42;
+                color: #000000;
+            }
+
+            .topbar,
+            .sidebar,
+            .modal,
+            .no-print {
+                display: none !important;
+            }
+
+            .page-wrap, .page-wrap.hub-wrap {
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .manual-sheet {
+                max-width: 100% !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+
+            .pub-header {
+                margin-bottom: 14pt;
+                padding-bottom: 10pt;
+            }
+
+            .pub-header h1 { font-size: 17pt; }
+
+            section.manual-section {
+                margin-bottom: 18pt;
+                page-break-inside: auto;
+            }
+
+            .section-header,
+            h2, h3, h4 {
+                page-break-after: avoid;
+                break-after: avoid;
+            }
+
+            details.tech-drawer {
+                border: 1px solid #999 !important;
+            }
+            details.tech-drawer > summary::after {
+                display: none !important;
+            }
+
+            .callout,
+            .quick-card,
+            .manual-figure,
+            ol.procedure-steps > li,
+            ul.checklist > li,
+            table.manual-table tr {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            .manual-figure img {
+                max-height: 2.9in !important;
+            }
+
+            a.text-link::after {
+                content: " (" attr(href) ")";
+                font-weight: 400;
+                font-size: 8pt;
+                color: #444;
+            }
+            a.internal-doc-link::after {
+                content: "" !important;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="brand-group">
+            <button id="menu-toggle" class="menu-btn" aria-label="Toggle Table of Contents">☰ Contents</button>
+            <a href="index.html" class="brand-fallback">
+                <img src="images/rixenLogo.png" alt="Rixens Enterprises" class="brand-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                <span style="display:none;">RIXENS <span>MCS7</span></span>
+            </a>
+            <nav class="doc-switcher" aria-label="Manual Edition">
+                <a href="index.html">Manual Hub</a>
+                <a href="mcs7-owners-manual.html">Owner's Manual</a>
+                <a href="mcs7-remote-manual.html">Touchscreen Remote</a>
+                <a href="mcs7-installer-manual.html" class="active-doc">Install, Wiring &amp; Firmware</a>
+            </nav>
+        </div>
+
+        <div class="topbar-actions">
+            <input type="search" id="manual-search" class="search-input" placeholder="Filter pinout / plumbing / firmware...">
+            <button type="button" class="btn-print" onclick="window.print()">⎙ Print / Save PDF</button>
+        </div>
+    </header>
+
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-meta">
+            <span class="doc-badge installer-badge">Upfitter &amp; Service Master</span>
+            <p class="sidebar-title">Install, Wiring &amp; Firmware</p>
+        </div>
+        <ul class="toc-list">
+            <li><a href="#sec-1">1. Hydronic System Layout</a></li>
+            <li><a href="#sec-2">2. Mechanical Mounting</a>
+                <ul class="sub-toc">
+                    <li><a href="#sec-2-1">S3 Furnace (Vertical)</a></li>
+                    <li><a href="#sec-2-2">Fuel Pump (15°–35°)</a></li>
+                    <li><a href="#sec-2-3">Gen 3 Glycol Pump</a></li>
+                    <li><a href="#sec-2-4">Air Sensor &amp; Mixing Valves</a></li>
+                </ul>
+            </li>
+            <li><a href="#sec-3">3. Plumbing Optional Kits</a>
+                <ul class="sub-toc">
+                    <li><a href="#sec-3-1">ComfortHot 120V Tank</a></li>
+                    <li><a href="#sec-3-2">Engine Heat &amp; Pre-Heat</a></li>
+                    <li><a href="#sec-3-3">Radiant Floor Loop</a></li>
+                </ul>
+            </li>
+            <li><a href="#sec-4">4. PowerBox &amp; 24-Pin Wiring</a>
+                <ul class="sub-toc">
+                    <li><a href="#sec-4-1">Board Layout &amp; 10AWG Feeds</a></li>
+                    <li><a href="#sec-4-2">24-Pin Harness Pinout</a></li>
+                    <li><a href="#sec-4-3">Component &amp; Furnace Leads</a></li>
+                </ul>
+            </li>
+            <li><a href="#sec-5">5. Commissioning &amp; Priming</a>
+                <ul class="sub-toc">
+                    <li><a href="#sec-5-1">Hardware Setup Flags</a></li>
+                    <li><a href="#sec-5-2">Coolant Fill &amp; Air Purge</a></li>
+                    <li><a href="#sec-5-3">Open-Hose Fuel Priming</a></li>
+                </ul>
+            </li>
+            <li><a href="#sec-6">6. S3 Diagnostics &amp; AF Faults</a></li>
+            <li><a href="#sec-7">7. Firmware Update (Windows)</a></li>
+        </ul>
+    </aside>
+
+    <div class="page-wrap">
+        <main class="manual-sheet">
+
+            <div class="pub-header">
+                <div>
+                    <div class="pub-kicker">Rixens Hydronic Comfort Systems • Installation, Commissioning &amp; Service</div>
+                    <h1>MCS7 Upfitter &amp; Technician Manual</h1>
+                    <p class="pub-subtitle">Mechanical mounting, hydronic plumbing loops, 24-pin PowerBox wiring, commissioning, diagnostics, and firmware flashing.</p>
+                </div>
+                <div class="pub-spec-box">
+                    <div><strong>Document:</strong> DOC-MCS7-INST</div>
+                    <div><strong>Standard:</strong> TEI &amp; RVIA Compliant</div>
+                    <div><strong>Portal IP:</strong> <code class="ui-key">http://10.10.10.10/</code></div>
+                    <div class="no-print"><strong>Wall Display:</strong> <a href="mcs7-remote-manual.html" class="text-link internal-doc-link">Remote Setup →</a></div>
+                </div>
+            </div>
+
+            <div class="callout callout-caution">
+                <span class="callout-title">Code Compliance &amp; Warranty Notice</span>
+                <p>All installation and service work must conform to local RV/marine electrical, fuel, and plumbing codes. Use only approved <strong>50/50 automotive antifreeze</strong> (never non-automotive boiler propylene glycol), maintain proper scald-protection mixing valves (<strong>110°F–120°F</strong> delivery), and install a labeled <strong>emergency electrical shut-off</strong> accessible to the vehicle operator.</p>
+            </div>
+
+            <!-- SECTION 1 -->
+            <section id="sec-1" class="manual-section">
+                <div class="section-header">
+                    <span class="section-num">SECTION 1</span>
+                    <h2>Hydronic System Architecture &amp; Plumbing Overview</h2>
+                </div>
+
+                <p>The MCS7 circulates heated 50/50 automotive coolant in a closed hydronic loop between the under-vehicle <strong>Eberspächer Hydronic S3 (12V)</strong> furnace and interior heat exchangers:</p>
+                <ul class="spec-list">
+                    <li><strong>Rixens PowerBox Hub:</strong> Controls all 12V pumps, PWM air handlers, and 120V relay triggers; includes an onboard barometric sensor providing automatic high-altitude burner compensation up to <strong>11,000+ ft</strong>.</li>
+                    <li><strong>ECU Temperature Sensing:</strong> Glycol loop temperatures are read directly from the furnace's internal inlet/outlet sensors over <strong>CANBus</strong> (target operating temperature: <strong>163°F / 73°C</strong>), while cabin air temperature is read via the 3-pin wall sensor wired to the PowerBox.</li>
+                    <li><strong>Local Wi-Fi Portal:</strong> Broadcasts WPA2 SSID <code class="ui-key">RIXEN...</code> (default key <code class="ui-key">12341234</code>, max 2 simultaneous Wi-Fi clients recommended) serving the control UI at <code class="ui-key">http://10.10.10.10/</code>.</li>
+                </ul>
+
+                <figure class="manual-figure">
+                    <img src="images/system_overview_plumbing.png" alt="MCS7 Complete Hydronic Plumbing Overview Inside and Outside RV" onerror="handleMissingImg(this)">
+                    <div class="img-missing-box">
+                        <strong>Diagram Slot — Complete MCS7 Hydronic System Overview</strong><br>
+                        Drop 2024 Install Manual Figure 1 (p. 4) into: <code>images/system_overview_plumbing.png</code>
+                    </div>
+                    <figcaption><strong>Figure 1-1:</strong> MCS7 Main System, Floor Heat Option, and Engine Pre/Add Heat plumbing architecture.</figcaption>
+                </figure>
+            </section>
+
+            <!-- SECTION 2 -->
+            <section id="sec-2" class="manual-section">
+                <div class="section-header">
+                    <span class="section-num">SECTION 2</span>
+                    <h2>Mechanical Mounting Specifications</h2>
+                </div>
+
+                <h3 id="sec-2-1">2.1 Eberspächer Hydronic S3 Furnace Mounting</h3>
+                <ul class="spec-list">
+                    <li><strong>Fittings:</strong> Delivered with straight coolant barbs pre-assembled (<code class="ui-key">90°</code> barbs available from Rixens upon request) plus a pre-assembled <code class="ui-key">1/8"</code> rubber fuel hose adapter.</li>
+                    <li><strong>Vertical Orientation Strongly Recommended:</strong> Mount the furnace vertically with coolant ports at the top (Figure 2-1) for the cleanest combustion and longest service interval.</li>
+                    <li><strong>Self-Threading Bracket Tip:</strong> A single bolt secures the furnace to its bracket, and the furnace boss is unthreaded from the factory. <strong>Pre-fit the bracket to the furnace on the workbench first</strong> and drive the bolt to cut the threads cleanly—then use the assembly to mark vehicle mounting holes, separate the bracket to mount it, and bolt the furnace in place.</li>
+                </ul>
+
+                <figure class="manual-figure">
+                    <img src="images/furnace_mounting_vertical.png" alt="Eberspacher S3 Coolant Barb Assembly and Recommended Vertical Mounting" onerror="handleMissingImg(this)">
+                    <div class="img-missing-box">
+                        <strong>Diagram Slot — S3 Furnace Barbs &amp; Vertical Mounting Orientation</strong><br>
+                        Drop 2024 Install Manual Figures 2 &amp; 3 (p. 5) into: <code>images/furnace_mounting_vertical.png</code>
+                    </div>
+                    <figcaption><strong>Figure 2-1:</strong> Coolant barb O-ring retention plate and recommended vertical <code class="ui-key">UP</code> furnace orientation.</figcaption>
+                </figure>
+
+                <h3 id="sec-2-2">2.2 Fuel Metering Pump Angle &amp; Line Limits</h3>
+                <ul class="spec-list">
+                    <li><strong>Mandatory `15°–35°` Upward Angle:</strong> Mount exterior-underbody with the inlet (**big nut**) angled downward and discharge angled upward between <strong>15° and 35°</strong> (up to 90° max). <strong>`0°–15°` horizontal mounting is prohibited</strong> because it traps air bubbles inside the dosing chamber.</li>
+                    <li><strong>No Extra Suction Filters:</strong> An internal mesh fuel screen is already integrated inside the pump's big inlet nut—<strong>do not add secondary inline filters</strong> between the fuel tank and pump inlet.</li>
+                    <li><strong>Maximum Line Lengths:</strong> <strong>6 ft max</strong> on the suction side (fuel tank standpipe to pump inlet); <strong>21 ft max</strong> on the pressure side (pump outlet to furnace).</li>
+                </ul>
+
+                <figure class="manual-figure">
+                    <img src="images/fuel_pump_angle_lengths.png" alt="Fuel Pump 15 to 35 Degree Angle and Max Suction/Pressure Line Lengths" onerror="handleMissingImg(this)">
+                    <div class="img-missing-box">
+                        <strong>Diagram Slot — Fuel Pump Angle (15°–35°) &amp; Max Line Lengths</strong><br>
+                        Drop 2024 Install Manual Figure 4 (p. 6) into: <code>images/fuel_pump_angle_lengths.png</code>
+                    </div>
+                    <figcaption><strong>Figure 2-2:</strong> 6 ft max suction / 21 ft max pressure line limits and prohibited <code class="ui-key">0°–15°</code> horizontal zone.</figcaption>
+                </figure>
+
+                <h3 id="sec-2-3">2.3 Gen 3 Main Rixens Glycol Pump Positioning</h3>
+                <p>The S3 furnace is factory-programmed for Rixens to run without an Eberspächer-controlled coolant pump (the pump port on the furnace harness is sealed with a rubber cap). Instead, the PowerBox drives the 3rd-generation Rixens glycol pump (rated for interior or exterior mounting).</p>
+                <ul class="spec-list">
+                    <li><strong>Gravity-Fed Mounting Below Tank:</strong> Mount the pump <strong>"hanging" below the ComfortHot expansion tank</strong> so gravity floods the impeller continuously without air bubbles. Centrifugal glycol pumps push strongly but <strong>cannot pull/suction-prime fluid uphill</strong>.</li>
+                    <li><strong>Normal Speed Setting:</strong> <strong>Low is the normal operating speed</strong> for optimal heat transfer and quiet efficiency; use High speed strictly for initial air purging.</li>
+                </ul>
+
+                <figure class="manual-figure">
+                    <img src="images/glycol_pump_orientation.png" alt="Approved vs Prohibited Gen 3 Glycol Pump Mounting Orientations" onerror="handleMissingImg(this)">
+                    <div class="img-missing-box">
+                        <strong>Diagram Slot — Approved vs. Prohibited Glycol Pump Orientations</strong><br>
+                        Drop 2024 Install Manual Figure 5 (p. 6) into: <code>images/glycol_pump_orientation.png</code>
+                    </div>
+                    <figcaption><strong>Figure 2-3:</strong> Approved upward-discharge orientations vs. prohibited air-trapping/inverted positions.</figcaption>
+                </figure>
+
+                <h3 id="sec-2-4">2.4 Air Handler Routing, Wall Temp Sensor &amp; Mixing Valves</h3>
+                <ul class="spec-list">
+                    <li><strong>Air Handler Return Routing:</strong> Provide an unobstructed return-air path located as far away from the warm supply register as practical to maximize whole-cabin circulation.</li>
+                    <li><strong>Cabin Air Temperature Sensor:</strong> Seat firmly into the 3-pin header on the PowerBox (an unplugged sensor triggers <code class="ui-key">ERROR</code> on the touchscreen). Mount mid-height on an open interior wall—never inside a cabinet or near supply vents, appliances, coffee makers, or windows.</li>
+                    <li><strong>Thermostatic Domestic Mixing Valves:</strong> Required on the domestic hot-water outlet to prevent scalding (exchanger temperatures reach 185°F/85°C). Adjust outlet mix to <strong>110°F–120°F</strong>.</li>
+                </ul>
+
+                <figure class="manual-figure">
+                    <img src="images/mixing_valves_diagram.png" alt="Honeywell (70-145F) and Watts (100-130F) Mixing Valve Port Orientations" onerror="handleMissingImg(this)">
+                    <div class="img-missing-box">
+                        <strong>Diagram Slot — Honeywell vs. Watts Mixing Valve Plumbing</strong><br>
+                        Drop 2024 Install Manual Figure 14 (p. 13) into: <code>images/mixing_valves_diagram.png</code>
+                    </div>
+                    <figcaption><strong>Figure 2-4:</strong> Port flow orientation for Honeywell (<code class="ui-key">70–145°F</code>) and Watts (<code class="ui-key">100–130°F</code>) mixing valves.</figcaption>
+                </figure>
+            </section>
+
+            <!-- SECTION 3 -->
+            <section id="sec-3" class="manual-section">
+                <div class="section-header">
+                    <span class="section-num">SECTION 3</span>
+                    <h2>Plumbing &amp; Integrating Optional Heating Kits</h2>
+                </div>
+
+                <h3 id="sec-3-1">3.1 ComfortHot 2-Gallon Electric Expansion Tank (1,500W)</h3>
+                <p>Integrates a 120V AC, 1,500W (`5,100 BTU/h`) element wired in series with an internal cycling thermostat and high-limit breaker switch. PowerBox <strong>Pins 6 &amp; 7</strong> send a 12V DC trigger (non-polarized `16 AWG` green leads) to close the tank's internal relay whenever <em>Electric</em> is enabled and heat is demanded. Protect the `14 AWG` 120V AC shore-power feed with a dedicated <strong>15A breaker/fuse</strong> at the RV AC distribution panel.</p>
+
+                <figure class="manual-figure">
+                    <img src="images/comforthot_tank_internal.png" alt="ComfortHot 120V AC and 12V DC Internal Relay/Thermostat Wiring" onerror="handleMissingImg(this)">
+                    <div class="img-missing-box">
+                        <strong>Diagram Slot — ComfortHot Tank 12V Relay &amp; 120V Element Schematic</strong><br>
+                        Drop 2024 Install Manual Figure 6 (p. 7) into: <code>images/comforthot_tank_internal.png</code>
+                    </div>
+                    <figcaption><strong>Figure 3-1:</strong> ComfortHot internal cycling thermostat, high-limit switch, 12V relay (Pins 6 &amp; 7), and 120V AC terminals.</figcaption>
+                </figure>
+
+                <h3 id="sec-3-2">3.2 Engine Waste Heat &amp; Engine Pre-Heat Options</h3>
+                <ul class="spec-list">
+                    <li><strong>Engine Waste Heat (`Engine` Icon):</strong> Plumb a series coolant loop from the vehicle dash heater core outlet through the optional water-to-water plate exchanger (transfers up to 30 kW while keeping vehicle and MCS7 coolant loops isolated). Requires <code class="ui-key">D+</code> alternator signal on Pin G.</li>
+                    <li><strong>Engine Pre-Heat (`Pre-Heat` Icon):</strong> Adds a dedicated <strong>PreHeat Glycol Pump</strong> on the engine coolant side of the plate exchanger (wired to Pins 5 &amp; L), circulating furnace heat into a parked engine block for a timed 40–45 minute cycle.</li>
+                </ul>
+
+                <figure class="manual-figure">
+                    <img src="images/engine_heat_preheat_loops.png" alt="Engine Waste Heat and Engine Pre-Heat Plate Exchanger Diagrams" onerror="handleMissingImg(this)">
+                    <div class="img-missing-box">
+                        <strong>Diagram Slot — Engine Waste Heat &amp; Engine Pre-Heat Plumbing Loops</strong><br>
+                        Drop 2024 Install Manual Figures 7 &amp; 8 (p. 8) into: <code>images/engine_heat_preheat_loops.png</code>
+                    </div>
+                    <figcaption><strong>Figure 3-2:</strong> Isolated plate exchanger plumbing for Engine Heat (top) and Engine Pre-Heat with engine-side pump (bottom).</figcaption>
+                </figure>
+
+                <h3 id="sec-3-3">3.3 Radiant Floor Heat Loop</h3>
+                <p>Uses a dedicated floor glycol pump (Pins 3, 4 &amp; C) and tempering mixing valve drawing from the ComfortHot tank through PEX floor loops and returning to the air-handler return tee.</p>
+
+                <figure class="manual-figure">
+                    <img src="images/floor_heat_loop.png" alt="Radiant Floor Heat Mixing Valve and Glycol Pump Plumbing Diagram" onerror="handleMissingImg(this)">
+                    <div class="img-missing-box">
+                        <strong>Diagram Slot — Radiant Floor Heat Plumbing Diagram</strong><br>
+                        Drop 2024 Install Manual Figure 9 (p. 9) into: <code>images/floor_heat_loop.png</code>
+                    </div>
+                    <figcaption><strong>Figure 3-3:</strong> Floor Heating Option tempering valve and dedicated circulation pump loop.</figcaption>
+                </figure>
+            </section>
+
+            <!-- SECTION 4 -->
+            <section id="sec-4" class="manual-section">
+                <div class="section-header">
+                    <span class="section-num">SECTION 4</span>
+                    <h2>PowerBox Electrical Schematics &amp; 24-Pin Harness</h2>
+                </div>
+
+                <h3 id="sec-4-1">4.1 Control Board Layout &amp; 10 AWG Primary Power Feeds</h3>
+                <p>Wire primary DC supply and ground leads using <strong>10 AWG wire</strong>:</p>
+                <ul class="spec-list">
+                    <li><strong>House Battery Feed:</strong> <code class="ui-key">12VDC+</code> via <strong>20A fuse</strong> from RV house fuse panel (`10 AWG`).</li>
+                    <li><strong>Engine Battery Feed:</strong> <code class="ui-key">12VDC+</code> via <strong>15A fuse</strong> from vehicle starter/engine battery (`10 AWG`).</li>
+                    <li><strong>System Ground:</strong> <code class="ui-key">10 AWG</code> negative return to common chassis/house ground bus.</li>
+                    <li><strong>Peripheral Headers (Right Edge):</strong> 24-Pin White Component Connector, 3-Pin Cabin Air Temp Sensor, 4-Pin Furnace Control (<code class="ui-key">TP7.1 CTRL</code>), and recessed <strong>Factory / Wi-Fi Reset</strong> tactile button.</li>
+                </ul>
+
+                <figure class="manual-figure">
+                    <img src="images/powerbox_board_layout.png" alt="MCS7 PowerBox PCB Component Layout and 10AWG Power Feeds" onerror="handleMissingImg(this)">
+                    <div class="img-missing-box">
+                        <strong>Diagram Slot — PowerBox Control Board Architecture (Figure 10)</strong><br>
+                        Drop 2024 Install Manual Figure 10 (p. 10) into: <code>images/powerbox_board_layout.png</code>
+                    </div>
+                    <figcaption><strong>Figure 4-1:</strong> PowerBox connectors, 10 AWG dual-fused inputs (20A House / 15A Engine), and peripheral ports.</figcaption>
+                </figure>
+
+                <!-- COLLAPSIBLE 24-PIN MASTER PINOUT DRAWER -->
+                <details id="sec-4-2" class="tech-drawer" open>
+                    <summary>4.2 Complete 24-Pin White Connector Pinout (Pins 1–12 &amp; A–L)</summary>
+                    <div class="drawer-body">
+                        <figure class="manual-figure" style="margin-top:0;">
+                            <img src="images/harness_24pin_diagram.png" alt="MCS7 24-Pin Control Board Harness to Component Wiring Color Chart" onerror="handleMissingImg(this)">
+                            <div class="img-missing-box">
+                                <strong>Diagram Slot — 24-Pin Control Board Harness Chart (Figure 11)</strong><br>
+                                Drop 2024 Install Manual Figure 11 (p. 11) into: <code>images/harness_24pin_diagram.png</code>
+                            </div>
+                            <figcaption><strong>Figure 4-2:</strong> 24-Pin harness color mapping and standalone 2-pin heavy furnace power plug.</figcaption>
+                        </figure>
+
+                        <div class="table-wrap">
+                            <table class="manual-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:9%">Pin</th>
+                                        <th style="width:28%">Control Board Harness Wire</th>
+                                        <th style="width:28%">Component Lead Wire</th>
+                                        <th>Circuit Function</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td><strong>1</strong></td><td><span class="swatch swatch-yellow">YELLOW</span></td><td>12V+ Power</td><td>12V+ Constant Output (use as needed, <strong>5A max</strong>)</td></tr>
+                                    <tr><td><strong>2</strong></td><td><span class="swatch swatch-white">WHITE</span></td><td>Aux Zone 12V+</td><td>Aux Zone Switched 12V+ Output</td></tr>
+                                    <tr><td><strong>3</strong></td><td><span class="swatch swatch-yellow">YELLOW</span></td><td><span class="swatch swatch-white">WHITE</span> (16 AWG)</td><td>Floor Glycol Pump PWM (Low Speed control)</td></tr>
+                                    <tr><td><strong>4</strong></td><td><span class="swatch swatch-white">WHITE</span></td><td><span class="swatch swatch-red">RED</span> (16 AWG)</td><td>Floor Glycol Pump 12V+ Output</td></tr>
+                                    <tr><td><strong>5</strong></td><td><span class="swatch swatch-orange">ORANGE</span></td><td><span class="swatch swatch-purple">VIOLET</span> (16 AWG)</td><td>Engine PreHeat Glycol Pump 12V+ Output</td></tr>
+                                    <tr><td><strong>6</strong></td><td><span class="swatch swatch-yellow">YELLOW</span></td><td><span class="swatch swatch-green">GREEN</span> (16 AWG)</td><td>ComfortHot 12V Electric Relay — 12V+ Constant (no polarity)</td></tr>
+                                    <tr><td><strong>7</strong></td><td><span class="swatch swatch-gray">GRAY</span></td><td><span class="swatch swatch-green">GREEN</span> (16 AWG)</td><td>ComfortHot 12V Electric Relay — Switched Ground (no polarity)</td></tr>
+                                    <tr><td><strong>8</strong></td><td><em>Empty</em></td><td><em>Not Used</em></td><td>Not Used</td></tr>
+                                    <tr><td><strong>9</strong></td><td><span class="swatch swatch-green">GREEN</span></td><td><span class="swatch swatch-red">RED</span> (16 AWG)</td><td>Main System Glycol Pump 12V+ Output</td></tr>
+                                    <tr><td><strong>10</strong></td><td><span class="swatch swatch-brown">BROWN</span></td><td><span class="swatch swatch-red">RED</span> (16 AWG)</td><td>Cabin Air Handler Fan 12V+ Output</td></tr>
+                                    <tr><td><strong>11</strong></td><td><span class="swatch swatch-blue">BLUE</span></td><td><span class="swatch swatch-blue">BLUE</span> (16 AWG)</td><td>Cabin Air Handler Fan PWM Speed Signal</td></tr>
+                                    <tr><td><strong>12</strong></td><td><span class="swatch swatch-purple">PURPLE</span></td><td><em>Not Used</em></td><td>Not Used</td></tr>
+                                    <tr><td><strong>A</strong></td><td><span class="swatch swatch-black">BLACK</span></td><td><span class="swatch swatch-brown">BROWN / BLACK</span> (16 AWG)</td><td>Cabin Air Handler Fan Ground</td></tr>
+                                    <tr><td><strong>B</strong></td><td><span class="swatch swatch-purple">PURPLE</span></td><td>Aux Trigger In</td><td>Aux Zone Trigger Signal Input</td></tr>
+                                    <tr><td><strong>C</strong></td><td><span class="swatch swatch-black">BLACK</span></td><td><span class="swatch swatch-brown">BROWN</span> (16 AWG)</td><td>Floor Glycol Pump Ground</td></tr>
+                                    <tr><td><strong>D</strong></td><td><span class="swatch swatch-purple">PURPLE</span></td><td><em>Not Used</em></td><td>Not Used</td></tr>
+                                    <tr><td><strong>E</strong></td><td><span class="swatch swatch-black">BLACK</span></td><td>Ground</td><td>Auxiliary Ground (use as needed)</td></tr>
+                                    <tr><td><strong>F</strong></td><td><span class="swatch swatch-black">BLACK</span></td><td>Ground</td><td>Auxiliary Ground (use as needed)</td></tr>
+                                    <tr><td><strong>G</strong></td><td><span class="swatch swatch-red">RED</span></td><td>Vehicle D+</td><td>Engine Running / Alternator <code class="ui-key">D+</code> Signal Input</td></tr>
+                                    <tr><td><strong>H</strong></td><td><em>Empty</em></td><td><em>Not Used</em></td><td>Not Used</td></tr>
+                                    <tr><td><strong>I</strong></td><td><span class="swatch swatch-black">BLACK</span></td><td><span class="swatch swatch-brown">BROWN</span> (16 AWG)</td><td>Main System Glycol Pump Ground</td></tr>
+                                    <tr><td><strong>J</strong></td><td><span class="swatch swatch-orange">ORANGE</span></td><td><span class="swatch swatch-white">WHITE</span> (16 AWG)</td><td>Main System Glycol Pump PWM Signal</td></tr>
+                                    <tr><td><strong>K</strong></td><td><span class="swatch swatch-black">BLACK</span></td><td>Ground</td><td>Auxiliary Ground (use as needed)</td></tr>
+                                    <tr><td><strong>L</strong></td><td><span class="swatch swatch-black">BLACK</span></td><td><span class="swatch swatch-brown">BROWN</span> (16 AWG)</td><td>Engine PreHeat Pump Ground (pump's Violet/Red lead unused)</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+
+                <h3 id="sec-4-3">4.3 Individual Component &amp; Furnace Harness Sub-Diagrams</h3>
+                <p>Note on legacy/standalone 3-wire glycol pump testing without a PowerBox PWM signal: strapping <span class="swatch swatch-white">WHITE</span> to <span class="swatch swatch-red">RED (+12V)</span> runs fixed <strong>Speed 1 (3,400 RPM — Low/Normal)</strong>; strapping <span class="swatch swatch-white">WHITE</span> to <span class="swatch swatch-brown">BROWN (GND)</span> runs fixed <strong>Speed 2 (4,400 RPM — High/Purge)</strong>.</p>
+
+                <div class="two-col">
+                    <figure class="manual-figure" style="margin:0;">
+                        <img src="images/component_wiring_cards.png" alt="Component Wiring Pinouts for Pumps, Air Handler, ComfortHot, and Touchscreen" onerror="handleMissingImg(this)">
+                        <div class="img-missing-box">
+                            <strong>Diagram Slot — Component Wiring Summary (Figure 12)</strong><br>
+                            Drop 2024 Install Manual Figure 12 (p. 12) into: <code>images/component_wiring_cards.png</code>
+                        </div>
+                        <figcaption><strong>Figure 4-3:</strong> 16 AWG pump/fan pinouts, 14 AWG 120V tank wiring, and 18 AWG touchscreen leads.</figcaption>
+                    </figure>
+
+                    <figure class="manual-figure" style="margin:0;">
+                        <img src="images/furnace_harness_breakout.png" alt="Eberspacher S3 Furnace Harness Breakout to PowerBox and Fuel Pump" onerror="handleMissingImg(this)">
+                        <div class="img-missing-box">
+                            <strong>Diagram Slot — S3 Furnace Harness Breakout (Figure 13)</strong><br>
+                            Drop 2024 Install Manual Figure 13 (p. 13) into: <code>images/furnace_harness_breakout.png</code>
+                        </div>
+                        <figcaption><strong>Figure 4-4:</strong> S3 harness branches: 10 AWG heater power, 3A control fuse, 4-pin <code class="ui-key">TP7.1 CTRL</code> to PowerBox, and fuel pump lead.</figcaption>
+                    </figure>
+                </div>
+            </section>
+
+            <!-- SECTION 5 -->
+            <section id="sec-5" class="manual-section">
+                <div class="section-header">
+                    <span class="section-num">SECTION 5</span>
+                    <h2>System Commissioning, Air Purge &amp; Fuel Priming</h2>
+                </div>
+
+                <h3 id="sec-5-1">5.1 Provisioning Installed Options (<code class="ui-key">Menu → Settings → Hardware Setup</code>)</h3>
+
+                <figure class="manual-figure">
+                    <img src="images/screen_hardware_setup.png" alt="MCS7 Hardware Setup Commissioning Screen" onerror="handleMissingImg(this)">
+                    <div class="img-missing-box">
+                        <strong>Screenshot Slot — Hardware Setup Screen</strong><br>
+                        Drop Hardware Setup UI screenshot into: <code>images/screen_hardware_setup.png</code>
+                    </div>
+                    <figcaption><strong>Figure 5-1:</strong> Enabling installed heating zones, fan PWM wire count, floor offset, and pump speed.</figcaption>
+                </figure>
+
+                <div class="table-wrap">
+                    <table class="manual-table">
+                        <thead>
+                            <tr>
+                                <th style="width:26%">Setting</th>
+                                <th style="width:22%">Options</th>
+                                <th>Commissioning Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Electric Heat / Engine Heat / Engine Preheat / Heated Floor / Aux Zone</strong></td><td><code class="ui-key">Yes</code> / <code class="ui-key">No</code></td><td>Shows or hides each option's icon on the main thermostat interface to match physical build equipment.</td></tr>
+                            <tr><td><strong>PWM</strong></td><td><code class="ui-key">2 Wire</code> / <code class="ui-key">3 Wire PWM</code></td><td>Match to the installed cabin air-handler blower harness.</td></tr>
+                            <tr><td><strong>Floor/Fan Offset</strong></td><td>e.g., <code class="ui-key">1F / 0.5C</code></td><td>Prioritizes silent radiant floor heating before ramping cabin air blowers.</td></tr>
+                            <tr><td><strong>Glycol Pump Speed</strong></td><td><code class="ui-key">Low</code> / <code class="ui-key">High</code></td><td>Use <code class="ui-key">High</code> <strong>only</strong> during air purging; keep on <code class="ui-key">Low</code> for all normal customer operation.</td></tr>
+                            <tr><td><strong>Engine Heat/Furnace</strong></td><td><code class="ui-key">Auto</code> / <code class="ui-key">Manual</code></td><td><strong>Auto:</strong> Disables fuel furnace automatically whenever engine is running (<code class="ui-key">D+</code> High). <strong>Manual:</strong> Allows simultaneous operation.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 id="sec-5-2">5.2 Filling Coolant &amp; Purging Air</h3>
+                <ol class="procedure-steps">
+                    <li>Fill the ComfortHot expansion tank with <strong>50/50 premixed automotive antifreeze</strong> (e.g., Dex-Cool or Prestone All-Makes; <em>never non-automotive boiler propylene glycol or tap water</em>), leaving a <strong>1/2" to 1" air gap</strong> at the top for thermal expansion.</li>
+                    <li>Set <strong>Menu → Settings → Hardware Setup → Glycol Pump Speed</strong> to <code class="ui-key">High</code> and tap <strong>OK</strong> to push trapped air pockets back to the tank. Top off fluid as air clears.</li>
+                    <li>Once return flow is completely bubble-free, <strong>set Glycol Pump Speed back to <code class="ui-key">Low</code></strong> and tap <strong>OK</strong>.</li>
+                </ol>
+
+                <h3 id="sec-5-3">5.3 Open-Hose Fuel Line Priming (<code class="ui-key">Menu → About</code>)</h3>
+
+                <figure class="manual-figure">
+                    <img src="images/screen_about_prime.png" alt="MCS7 About Page and Prime Fuel Pump 5s Button" onerror="handleMissingImg(this)">
+                    <div class="img-missing-box">
+                        <strong>Screenshot Slot — About &amp; Prime Fuel Pump 5s Screen</strong><br>
+                        Drop About screen UI graphic into: <code>images/screen_about_prime.png</code>
+                    </div>
+                    <figcaption><strong>Figure 5-2:</strong> Firmware version string and 5-second fuel metering pump prime trigger.</figcaption>
+                </figure>
+
+                <ol class="procedure-steps">
+                    <li><strong>Disconnect Hose at Furnace Inlet First (New Installs):</strong> Leave the <code class="ui-key">1/8"</code> fuel hose disconnected from the furnace barb and place the open end into a catch container (such as an empty bottle) so air and initial fuel bursts cannot flood the burner chamber.</li>
+                    <li>Open <strong>Menu → About</strong> and tap <strong>Prime Fuel Pump 5s</strong> repeatedly until a steady, bubble-free stream of fuel exits into the container.</li>
+                    <li>Slip the primed fuel hose firmly onto the furnace fuel barb and secure its clamp. Tap <strong>OK</strong> and perform an initial burn test.</li>
+                </ol>
+            </section>
+
+            <!-- SECTION 6 -->
+            <section id="sec-6" class="manual-section">
+                <div class="section-header">
+                    <span class="section-num">SECTION 6</span>
+                    <h2>Furnace Diagnostics &amp; Fault Code Service</h2>
+                </div>
+
+                <p>Open <strong>Menu → Diagnostics</strong> to inspect live CANBus telemetry from the Eberspächer S3 ECU. If the burner fails to ignite or loses flame, it attempts <strong>3 automatic restarts</strong> before logging a fault. Up to <strong>5 fault codes</strong> are stored; <code class="ui-key">AF</code> denotes the <strong>Actual Live Fault</strong> (<code class="ui-key">000 - No fault</code> when clear).</p>
+
+                <figure class="manual-figure">
+                    <img src="images/screen_diagnostics.png" alt="MCS7 Furnace Diagnostics Telemetry Screen" onerror="handleMissingImg(this)">
+                    <div class="img-missing-box">
+                        <strong>Screenshot Slot — Furnace Diagnostics Screen</strong><br>
+                        Drop Diagnostics UI screenshot into: <code>images/screen_diagnostics.png</code>
+                    </div>
+                    <figcaption><strong>Figure 6-1:</strong> Live S3 burner status, RPM-Watts-Hz readout, ECU inlet/outlet temps, voltage, barometric hPa, <code class="ui-key">D+</code>, and <code class="ui-key">AF</code> fault register.</figcaption>
+                </figure>
+
+                <p>Download complete Eberspächer S3 fault trees at <a href="https://rixens.com/pages/mcs7-hydronic-system-documents" target="_blank" rel="noopener" class="text-link">rixens.com/pages/mcs7-hydronic-system-documents</a>. After resolving the physical cause, tap <strong>Reset Fault Codes</strong> and <strong>OK</strong>.</p>
+            </section>
+
+            <!-- SECTION 7 (NEW FROM 2025-0227_MCS7_Firmware_Update.pdf) -->
+            <section id="sec-7" class="manual-section">
+                <div class="section-header">
+                    <span class="section-num">SECTION 7</span>
+                    <h2>PowerBox Over-the-Air Firmware Update (Windows Only)</h2>
+                </div>
+
+                <div class="callout callout-warning">
+                    <span class="callout-title">Warning — Windows PC Required &amp; Pre-Flash Checklist</span>
+                    <p>• <strong>Windows OS Only:</strong> Firmware updaters (<code class="ui-key">WiFiupdater5.exe</code> and <code class="ui-key">RixenBootloader40.exe</code>) <strong>will NOT run on macOS, iOS, or Android</strong>. Use a Windows laptop or Windows tablet.<br>
+                    • <strong>Unplug 24-Pin Harness:</strong> Rixens recommends <strong>unplugging the 24-pin white component connector</strong> from the PowerBox before flashing (leave 12V board power connected).<br>
+                    • <strong>Temporarily Disable Windows Firewalls:</strong> Windows Firewall blocks local bootloader packets—disable all Windows Firewalls during flashing and re-enable immediately afterward.</p>
+                </div>
+
+                <details id="sec-7-1" class="tech-drawer" open>
+                    <summary>Step-by-Step PowerBox Wi-Fi + mbed Firmware Flashing Procedure</summary>
+                    <div class="drawer-body">
+                        <ol class="procedure-steps" style="margin-top:0;">
+                            <li><strong>Download Firmware Package (While on Internet):</strong> On your Windows PC, visit <a href="https://rixens.com/pages/mcs7-hydronic-system-documents" target="_blank" rel="noopener" class="text-link">rixens.com → Learning Center → MCS7 Hydronic System Documents</a>, scroll to the bottom, and click the red <strong>Firmware Update</strong> link. Extract the downloaded <code class="ui-key">.zip</code> into a known desktop folder (confirming it contains both <code class="ui-key">wifi</code> and <code class="ui-key">mbed</code> subfolders).</li>
+                            <li><strong>Prep PowerBox &amp; Firewall:</strong> Note your PowerBox's 6-character ID (e.g., <code class="ui-key">RIXEN1AB23C</code>). Unplug the <strong>24-pin white connector</strong> from the PowerBox. Open Windows Start → search <strong>Firewall</strong> → disable all Windows Firewalls and minimize the window so you remember to turn them back on.</li>
+                            <li><strong>Connect to PowerBox Wi-Fi:</strong> Bring your Windows laptop within range and connect to the <code class="ui-key">RIXEN######</code> Wi-Fi SSID.</li>
+                            <li><strong>Trigger OTA Boot Mode:</strong> Open a web browser, enter <code class="ui-key">http://10.10.10.10/firmware_update_reboot</code> and press <strong>Enter</strong>. A blank page returns as the PowerBox resets and drops the normal Wi-Fi connection.</li>
+                            <li><strong>Join Temporary OTA Network:</strong> Open Windows Wi-Fi settings and connect to the newly broadcast <code class="ui-key">OTA_######</code> (or <code class="ui-key">OTA######</code>) SSID matching your box's 6-character ID.</li>
+                            <li><strong>Flash Wi-Fi Module (<code class="ui-key">wifi</code> folder):</strong> Open the extracted <code class="ui-key">wifi</code> folder and double-click <code class="ui-key">WiFiupdater5.exe</code>. Follow the command-window prompts from <code class="ui-key">0%</code> to <code class="ui-key">100%</code>, then press any key when prompted—the PowerBox restarts and the <code class="ui-key">OTA</code> network disappears.</li>
+                            <li><strong>Flash Main Controller (<code class="ui-key">mbed</code> folder):</strong> Reconnect Windows Wi-Fi back to <code class="ui-key">RIXEN######</code>. Open the extracted <code class="ui-key">mbed</code> folder, run <code class="ui-key">RixenBootloader40.exe</code>, and <strong>power-cycle the MCS7 PowerBox</strong> when prompted by the updater.</li>
+                            <li><strong>Verify &amp; Restore:</strong> Confirm the updated firmware version appears under <strong>Menu → About</strong> on the touchscreen. <strong>Re-enable all Windows Firewalls</strong> and <strong>plug the 24-pin white connector back into the PowerBox</strong>.</li>
+                        </ol>
+                    </div>
+                </details>
+
+                <footer class="manual-footer">
+                    <div>
+                        <h4>Rixens Enterprises, Inc. — Technical &amp; Customer Support</h4>
+                        <ul class="support-list">
+                            <li><strong>Toll-Free Support (M–F, 8 AM – 5 PM PT):</strong> (800) 925-6260</li>
+                            <li><strong>Main Office (Sandy, Oregon):</strong> (503) 668-6090 <em>(New Upfitters: Ext. 007)</em></li>
+                            <li><strong>After-Hours Emergency Tech Support (Call or Text):</strong> (503) 744-2408</li>
+                            <li><strong>Email &amp; Documents:</strong> <a href="mailto:contact@rixens.com" class="text-link">contact@rixens.com</a> • <a href="https://rixens.com/pages/mcs7-hydronic-system-documents" target="_blank" rel="noopener" class="text-link">MCS7 Document Library</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Factory Location</h4>
+                        <p style="margin:0;">37600 C Ruben Ln.<br>Sandy, OR 97055<br>Est. 1985 • TEI &amp; RVIA Compliant<br><a href="https://rixens.com" target="_blank" rel="noopener" class="text-link">www.rixens.com</a></p>
+                    </div>
+                </footer>
+            </section>
+
+        </main>
+    </div>
+
+    <div id="image-modal" class="modal" role="dialog" aria-label="Expanded Image View">
+        <span class="close-modal" aria-label="Close">&times;</span>
+        <img class="modal-content" id="expanded-img" alt="">
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // 1. Mobile sidebar toggle
+            const menuBtn = document.getElementById("menu-toggle");
+            const sidebar = document.getElementById("sidebar");
+            if (menuBtn && sidebar) {
+                menuBtn.addEventListener("click", () => sidebar.classList.toggle("open"));
+                sidebar.querySelectorAll("a").forEach(link => {
+                    link.addEventListener("click", () => {
+                        if (window.innerWidth <= 1060) sidebar.classList.remove("open");
+                    });
+                });
+            }
+
+            // 2. Auto-open <details> drawers when targeted by URL #hash or internal link click
+            const openDrawerForTarget = (hash) => {
+                if (!hash) return;
+                const el = document.querySelector(hash);
+                if (!el) return;
+                if (el.tagName === "DETAILS") el.open = true;
+                const parentDetails = el.closest("details");
+                if (parentDetails) parentDetails.open = true;
+            };
+            openDrawerForTarget(window.location.hash);
+            window.addEventListener("hashchange", () => openDrawerForTarget(window.location.hash));
+            document.querySelectorAll('a[href^="#"]').forEach(a => {
+                a.addEventListener("click", () => openDrawerForTarget(a.getAttribute("href")));
+            });
+
+            // 3. Auto-expand all <details> drawers before printing so Save-as-PDF captures everything
+            window.addEventListener("beforeprint", () => {
+                document.querySelectorAll("details.tech-drawer").forEach(d => {
+                    d.dataset.wasOpen = d.open ? "true" : "false";
+                    d.open = true;
+                });
+            });
+            window.addEventListener("afterprint", () => {
+                document.querySelectorAll("details.tech-drawer").forEach(d => {
+                    if (d.dataset.wasOpen === "false") d.open = false;
+                });
+            });
+
+            // 4. Scroll-spy active section highlighting
+            const sections = document.querySelectorAll("section.manual-section[id]");
+            const subHeadings = document.querySelectorAll("h3[id], details[id]");
+            const topNavItems = document.querySelectorAll(".toc-list > li");
+            const subNavItems = document.querySelectorAll(".sub-toc > li");
+
+            const updateActiveNav = () => {
+                let activeSec = "";
+                let activeSub = "";
+                const offset = 140;
+
+                sections.forEach(sec => {
+                    if (window.scrollY >= sec.offsetTop - offset) {
+                        activeSec = sec.id;
+                    }
+                });
+
+                subHeadings.forEach(sub => {
+                    if (window.scrollY >= sub.offsetTop - offset) {
+                        activeSub = sub.id;
+                    }
+                });
+
+                topNavItems.forEach(li => {
+                    const a = li.querySelector(":scope > a");
+                    li.classList.toggle("active", Boolean(a && a.getAttribute("href") === `#${activeSec}`));
+                });
+
+                subNavItems.forEach(li => {
+                    const a = li.querySelector("a");
+                    li.classList.toggle("active-sub", Boolean(a && a.getAttribute("href") === `#${activeSub}`));
+                });
+            };
+
+            if (sections.length) {
+                window.addEventListener("scroll", updateActiveNav, { passive: true });
+                updateActiveNav();
+            }
+
+            // 5. Quick Section Filter / Search (auto-opens matching drawers)
+            const searchInput = document.getElementById("manual-search");
+            if (searchInput) {
+                searchInput.addEventListener("input", (e) => {
+                    const q = e.target.value.trim().toLowerCase();
+                    sections.forEach(sec => {
+                        if (!q) {
+                            sec.classList.remove("search-hidden");
+                        } else {
+                            const match = sec.innerText.toLowerCase().includes(q);
+                            sec.classList.toggle("search-hidden", !match);
+                            if (match) {
+                                sec.querySelectorAll("details.tech-drawer").forEach(d => {
+                                    if (d.innerText.toLowerCase().includes(q)) d.open = true;
+                                });
+                            }
+                        }
+                    });
+                });
+            }
+
+            // 6. Image Lightbox Modal
+            const modal = document.getElementById("image-modal");
+            const modalImg = document.getElementById("expanded-img");
+            const closeBtn = document.querySelector(".close-modal");
+
+            document.querySelectorAll(".manual-figure img").forEach(img => {
+                img.addEventListener("click", () => {
+                    if (img.style.display === "none") return;
+                    modalImg.src = img.src;
+                    modalImg.alt = img.alt;
+                    modal.classList.add("open");
+                });
+            });
+
+            const closeModal = () => modal && modal.classList.remove("open");
+            if (closeBtn) closeBtn.addEventListener("click", closeModal);
+            if (modal) {
+                modal.addEventListener("click", (e) => {
+                    if (e.target === modal) closeModal();
+                });
+            }
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") closeModal();
+            });
+        });
+
+        // Graceful handler when local screenshot files haven't been dropped into images/ yet
+        function handleMissingImg(imgEl) {
+            imgEl.style.display = "none";
+            const fallback = imgEl.parentElement.querySelector(".img-missing-box");
+            if (fallback) fallback.style.display = "block";
+        }
+    </script>
+</body>
+</html>
