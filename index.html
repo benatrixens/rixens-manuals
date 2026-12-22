@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCS7 Support &amp; Manual Hub | Rixens Enterprises</title>
+    <style>
+        :root {
+            --rixen-red: #c4121a;
+            --rixen-red-dark: #990d13;
+            --rixen-charcoal: #181a1d;
+            --rixen-slate: #2c3036;
+            --ink-primary: #1f2328;
+            --ink-secondary: #4d5562;
+            --ink-muted: #6e7781;
+            --surface-canvas: #eef1f4;
+            --surface-page: #ffffff;
+            --surface-subtle: #f6f8fa;
+            --border-strong: #cfd6de;
+            --border-light: #e2e7ed;
+
+            /* ANSI-Style Manual Callout Palette */
+            --danger-bg: #fef2f2;
+            --danger-border: #dc2626;
+            --danger-ink: #991b1b;
+
+            --warning-bg: #fff7ed;
+            --warning-border: #ea580c;
+            --warning-ink: #9a3412;
+
+            --caution-bg: #fefce8;
+            --caution-border: #ca8a04;
+            --caution-ink: #854d0e;
+
+            --note-bg: #f0f9ff;
+            --note-border: #0284c7;
+            --note-ink: #075985;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: var(--ink-primary);
+            background-color: var(--surface-canvas);
+            line-height: 1.6;
+            font-size: 15.5px;
+        }
+
+        /* Top Utility & Document Bar */
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 58px;
+            background: var(--rixen-charcoal);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 18px;
+            z-index: 1100;
+            border-bottom: 3px solid var(--rixen-red);
+            gap: 12px;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .menu-btn {
+            display: none;
+            background: transparent;
+            border: 1px solid #484f58;
+            color: #ffffff;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .brand-logo {
+            height: 28px;
+            width: auto;
+            display: block;
+        }
+
+        .brand-fallback {
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 1rem;
+            white-space: nowrap;
+        }
+
+        .brand-fallback span { color: var(--rixen-red); }
+
+        .doc-switcher {
+            display: flex;
+            background: #282c32;
+            padding: 3px;
+            border-radius: 6px;
+            border: 1px solid #3b4048;
+            overflow-x: auto;
+        }
+
+        .doc-switcher a {
+            color: #c9d1d9;
+            text-decoration: none;
+            font-size: 0.79rem;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: background 0.15s, color 0.15s;
+            white-space: nowrap;
+        }
+
+        .doc-switcher a:hover { color: #ffffff; }
+        .doc-switcher a.active-doc {
+            background: var(--rixen-red);
+            color: #ffffff;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-input {
+            background: #282c32;
+            border: 1px solid #444c56;
+            color: #ffffff;
+            padding: 6px 11px;
+            border-radius: 4px;
+            font-size: 0.83rem;
+            width: 175px;
+        }
+        .search-input::placeholder { color: #8b949e; }
+        .search-input:focus {
+            outline: none;
+            border-color: var(--rixen-red);
+        }
+
+        .btn-print {
+            background: #ffffff;
+            color: var(--rixen-charcoal);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s;
+        }
+        .btn-print:hover { background: #e6eaef; }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            position: fixed;
+            top: 58px;
+            left: 0;
+            bottom: 0;
+            width: 280px;
+            background: #ffffff;
+            border-right: 1px solid var(--border-strong);
+            overflow-y: auto;
+            padding: 20px 16px 40px;
+            z-index: 1000;
+            transition: transform 0.25s ease;
+        }
+
+        .sidebar-meta {
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .doc-badge {
+            display: inline-block;
+            font-size: 0.69rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 2px 7px;
+            border-radius: 3px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-strong);
+            color: var(--ink-secondary);
+            margin-bottom: 6px;
+        }
+
+        .doc-badge.remote-badge {
+            background: #eff6ff;
+            border-color: #93c5fd;
+            color: #1e40af;
+        }
+
+        .doc-badge.installer-badge {
+            background: #fff7ed;
+            border-color: #fdba74;
+            color: #9a3412;
+        }
+
+        .sidebar-title {
+            margin: 0;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--ink-primary);
+        }
+
+        .toc-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .toc-list > li { margin-bottom: 5px; }
+
+        .toc-list a {
+            display: block;
+            text-decoration: none;
+            color: var(--ink-secondary);
+            font-size: 0.86rem;
+            padding: 6px 10px;
+            border-left: 3px solid transparent;
+            border-radius: 0 4px 4px 0;
+            transition: all 0.15s;
+        }
+
+        .toc-list a:hover {
+            background: var(--surface-subtle);
+            color: var(--ink-primary);
+        }
+
+        .toc-list li.active > a {
+            border-left-color: var(--rixen-red);
+            background: #fdf2f2;
+            color: var(--rixen-red-dark);
+            font-weight: 700;
+        }
+
+        .sub-toc {
+            list-style: none;
+            padding: 2px 0 4px 14px;
+            margin: 0;
+        }
+
+        .sub-toc a {
+            font-size: 0.79rem;
+            padding: 4px 10px;
+            color: var(--ink-muted);
+        }
+
+        .sub-toc li.active-sub > a {
+            color: var(--rixen-red);
+            font-weight: 600;
+            border-left-color: var(--rixen-red);
+        }
+
+        /* Main Manual Sheet */
+        .page-wrap {
+            margin-left: 280px;
+            padding: 84px 28px 60px;
+        }
+
+        .page-wrap.hub-wrap {
+            margin-left: 0;
+            padding: 86px 24px 60px;
+        }
+
+        .manual-sheet {
+            max-width: 920px;
+            margin: 0 auto;
+            background: var(--surface-page);
+            border: 1px solid var(--border-strong);
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+            padding: 48px 56px;
+        }
+
+        /* Formal Technical Publication Title Block */
+        .pub-header {
+            border-bottom: 3px solid var(--rixen-charcoal);
+            padding-bottom: 22px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .pub-kicker {
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--rixen-red);
+            margin-bottom: 6px;
+        }
+
+        .pub-header h1 {
+            margin: 0;
+            font-size: 1.95rem;
+            line-height: 1.2;
+            color: var(--rixen-charcoal);
+            letter-spacing: -0.01em;
+        }
+
+        .pub-subtitle {
+            margin: 8px 0 0;
+            color: var(--ink-secondary);
+            font-size: 0.96rem;
+            max-width: 570px;
+        }
+
+        .pub-spec-box {
+            border: 1px solid var(--border-strong);
+            background: var(--surface-subtle);
+            padding: 10px 14px;
+            font-size: 0.78rem;
+            line-height: 1.55;
+            color: var(--ink-secondary);
+            min-width: 220px;
+        }
+        .pub-spec-box strong { color: var(--ink-primary); }
+
+        /* Sections & Typography */
+        section.manual-section {
+            margin-bottom: 46px;
+            padding-top: 8px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            border-bottom: 2px solid var(--rixen-charcoal);
+            padding-bottom: 8px;
+            margin-bottom: 18px;
+        }
+
+        .section-num {
+            background: var(--rixen-charcoal);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.82rem;
+            padding: 3px 9px;
+            border-radius: 2px;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+        }
+
+        .section-header h2 {
+            margin: 0;
+            font-size: 1.36rem;
+            color: var(--rixen-charcoal);
+        }
+
+        h3 {
+            font-size: 1.06rem;
+            color: var(--rixen-slate);
+            margin: 26px 0 10px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        p { margin: 0 0 14px; }
+
+        /* Collapsible Technical Drawers (Progressive Disclosure) */
+        details.tech-drawer {
+            border: 1px solid var(--border-strong);
+            border-radius: 5px;
+            background: #ffffff;
+            margin: 18px 0;
+            overflow: hidden;
+        }
+        details.tech-drawer > summary {
+            background: var(--surface-subtle);
+            padding: 13px 18px;
+            font-weight: 700;
+            font-size: 0.96rem;
+            color: var(--rixen-charcoal);
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            user-select: none;
+        }
+        details.tech-drawer > summary::-webkit-details-marker { display: none; }
+        details.tech-drawer > summary::after {
+            content: "+ Expand Reference";
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--rixen-red);
+            background: #ffffff;
+            border: 1px solid var(--border-strong);
+            padding: 3px 9px;
+            border-radius: 3px;
+            white-space: nowrap;
+        }
+        details.tech-drawer[open] > summary {
+            border-bottom: 1px solid var(--border-strong);
+        }
+        details.tech-drawer[open] > summary::after {
+            content: "− Collapse";
+            color: var(--ink-secondary);
+        }
+        .drawer-body {
+            padding: 18px 20px;
+        }
+
+        /* Lists, Checklists & Step Procedures */
+        ul.spec-list, ol.step-list {
+            margin: 0 0 18px;
+            padding-left: 22px;
+        }
+        ul.spec-list li, ol.step-list li {
+            margin-bottom: 8px;
+        }
+
+        ul.checklist {
+            list-style: none;
+            padding: 0;
+            margin: 12px 0 20px;
+        }
+        ul.checklist li {
+            position: relative;
+            padding: 8px 12px 8px 36px;
+            border: 1px solid var(--border-light);
+            background: var(--surface-subtle);
+            border-radius: 4px;
+            margin-bottom: 6px;
+        }
+        ul.checklist li::before {
+            content: "☐";
+            position: absolute;
+            left: 12px;
+            top: 6px;
+            font-size: 1.1rem;
+            color: var(--rixen-charcoal);
+            font-weight: 700;
+        }
+
+        ol.procedure-steps {
+            counter-reset: step-counter;
+            list-style: none;
+            padding: 0;
+            margin: 14px 0 20px;
+        }
+        ol.procedure-steps > li {
+            counter-increment: step-counter;
+            position: relative;
+            padding: 10px 14px 10px 46px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+        ol.procedure-steps > li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 12px;
+            top: 10px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--rixen-charcoal);
+            color: #ffffff;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Quick Start / Hub Cards */
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+            margin: 18px 0;
+        }
+
+        .quick-card {
+            border: 1px solid var(--border-strong);
+            border-top: 4px solid var(--rixen-red);
+            border-radius: 4px;
+            padding: 18px 20px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .quick-card h4 {
+            margin: 0 0 10px;
+            font-size: 1.02rem;
+            color: var(--rixen-charcoal);
+        }
+
+        .quick-card ol, .quick-card ul {
+            margin: 0;
+            padding-left: 20px;
+            font-size: 0.91rem;
+        }
+        .quick-card li { margin-bottom: 6px; }
+
+        .hub-btn {
+            display: inline-block;
+            margin-top: 14px;
+            background: var(--rixen-charcoal);
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.86rem;
+            padding: 9px 14px;
+            border-radius: 4px;
+            text-align: center;
+            transition: background 0.15s;
+        }
+        .hub-btn:hover { background: var(--rixen-red); }
+        .hub-btn.primary-btn { background: var(--rixen-red); }
+        .hub-btn.primary-btn:hover { background: var(--rixen-red-dark); }
+
+        .chip-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 14px 0 28px;
+        }
+        .jump-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-strong);
+            color: var(--ink-primary);
+            text-decoration: none;
+            font-size: 0.86rem;
+            font-weight: 600;
+            padding: 8px 13px;
+            border-radius: 20px;
+            transition: all 0.15s;
+        }
+        .jump-chip:hover {
+            border-color: var(--rixen-red);
+            background: #fdf2f2;
+            color: var(--rixen-red-dark);
+        }
+
+        /* Standardized ANSI Callouts */
+        .callout {
+            margin: 18px 0;
+            padding: 13px 16px;
+            border-left: 5px solid;
+            border-radius: 0 4px 4px 0;
+            font-size: 0.92rem;
+        }
+        .callout-title {
+            display: block;
+            font-weight: 800;
+            font-size: 0.79rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 4px;
+        }
+        .callout p:last-child { margin-bottom: 0; }
+
+        .callout-danger {
+            background: var(--danger-bg);
+            border-color: var(--danger-border);
+        }
+        .callout-danger .callout-title { color: var(--danger-ink); }
+
+        .callout-warning {
+            background: var(--warning-bg);
+            border-color: var(--warning-border);
+        }
+        .callout-warning .callout-title { color: var(--warning-ink); }
+
+        .callout-caution {
+            background: var(--caution-bg);
+            border-color: var(--caution-border);
+        }
+        .callout-caution .callout-title { color: var(--caution-ink); }
+
+        .callout-note {
+            background: var(--note-bg);
+            border-color: var(--note-border);
+        }
+        .callout-note .callout-title { color: var(--note-ink); }
+
+        /* Manual Tables */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 16px 0 22px;
+        }
+
+        table.manual-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        table.manual-table th,
+        table.manual-table td {
+            border: 1px solid var(--border-strong);
+            padding: 9px 11px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        table.manual-table thead th {
+            background: var(--rixen-slate);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.79rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        table.manual-table tbody tr:nth-child(even) {
+            background: var(--surface-subtle);
+        }
+
+        /* Status & Wire Color Swatches */
+        .swatch {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            padding: 2px 8px;
+            border-radius: 3px;
+            border: 1px solid rgba(0,0,0,0.18);
+            white-space: nowrap;
+        }
+        .swatch-white { background: #f8fafc; color: #334155; }
+        .swatch-blue { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+        .swatch-orange { background: #ffedd5; color: #c2410c; border-color: #fdba74; }
+        .swatch-yellow { background: #fef9c3; color: #854d0e; border-color: #fde047; }
+        .swatch-green { background: #dcfce7; color: #166534; border-color: #86efac; }
+        .swatch-red { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+        .swatch-brown { background: #ede0d4; color: #582f0e; border-color: #ddb892; }
+        .swatch-black { background: #1f2328; color: #ffffff; border-color: #000000; }
+        .swatch-gray { background: #e5e7eb; color: #374151; border-color: #9ca3af; }
+        .swatch-purple { background: #f3e8ff; color: #6b21a8; border-color: #d8b4fe; }
+
+        /* Figures & Graceful Missing-Screenshot Fallback */
+        .manual-figure {
+            margin: 20px 0;
+            border: 1px solid var(--border-strong);
+            background: var(--surface-subtle);
+            padding: 14px;
+            text-align: center;
+            border-radius: 4px;
+        }
+
+        .manual-figure img {
+            max-width: 100%;
+            max-height: 440px;
+            width: auto;
+            height: auto;
+            cursor: zoom-in;
+            border: 1px solid var(--border-light);
+            background: #ffffff;
+            display: inline-block;
+        }
+
+        .img-missing-box {
+            display: none;
+            padding: 26px 18px;
+            border: 2px dashed #94a3b8;
+            background: #ffffff;
+            color: var(--ink-secondary);
+            font-size: 0.85rem;
+            border-radius: 4px;
+        }
+        .img-missing-box code {
+            display: inline-block;
+            margin-top: 4px;
+            background: var(--surface-subtle);
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: var(--rixen-red-dark);
+            font-weight: 700;
+        }
+
+        .manual-figure figcaption {
+            margin-top: 10px;
+            font-size: 0.83rem;
+            color: var(--ink-secondary);
+        }
+        .manual-figure figcaption strong { color: var(--ink-primary); }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 24px;
+            align-items: start;
+            margin: 16px 0;
+        }
+
+        code.ui-key {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-strong);
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.86em;
+            font-weight: 600;
+        }
+
+        a.text-link {
+            color: var(--rixen-red);
+            font-weight: 600;
+            text-decoration: none;
+        }
+        a.text-link:hover { text-decoration: underline; }
+
+        /* Footer Support Block */
+        .manual-footer {
+            margin-top: 48px;
+            padding-top: 22px;
+            border-top: 3px solid var(--rixen-charcoal);
+            display: flex;
+            justify-content: space-between;
+            gap: 24px;
+            flex-wrap: wrap;
+            font-size: 0.87rem;
+            color: var(--ink-secondary);
+        }
+        .manual-footer h4 {
+            margin: 0 0 8px;
+            color: var(--rixen-charcoal);
+            font-size: 0.96rem;
+        }
+        .support-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .support-list li { margin-bottom: 5px; }
+
+        /* Lightbox Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(0, 0, 0, 0.88);
+            padding: 40px 20px;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.open { display: flex; }
+        .modal-content {
+            max-width: 92%;
+            max-height: 88vh;
+            object-fit: contain;
+            border-radius: 4px;
+            background: #ffffff;
+        }
+        .close-modal {
+            position: absolute;
+            top: 16px;
+            right: 28px;
+            color: #ffffff;
+            font-size: 36px;
+            font-weight: 700;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .search-hidden { display: none !important; }
+
+        /* Responsive Layout */
+        @media (max-width: 1060px) {
+            .menu-btn { display: inline-block; }
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); box-shadow: 4px 0 18px rgba(0,0,0,0.2); }
+            .page-wrap { margin-left: 0; padding: 76px 14px 40px; }
+            .manual-sheet { padding: 28px 20px; }
+            .two-col { grid-template-columns: 1fr; }
+            .search-input { width: 130px; }
+        }
+
+        @media (max-width: 720px) {
+            .search-input { display: none; }
+            .doc-switcher a { padding: 5px 7px; font-size: 0.73rem; }
+        }
+
+        /* =========================================================
+           CLEAN PRINT & SAVE-AS-PDF STYLESHEET
+           ========================================================= */
+        @media print {
+            @page {
+                size: letter;
+                margin: 0.55in 0.55in 0.6in 0.55in;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            body {
+                background: #ffffff !important;
+                font-size: 9.8pt;
+                line-height: 1.42;
+                color: #000000;
+            }
+
+            .topbar,
+            .sidebar,
+            .modal,
+            .no-print {
+                display: none !important;
+            }
+
+            .page-wrap, .page-wrap.hub-wrap {
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .manual-sheet {
+                max-width: 100% !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+
+            .pub-header {
+                margin-bottom: 14pt;
+                padding-bottom: 10pt;
+            }
+
+            .pub-header h1 { font-size: 17pt; }
+
+            section.manual-section {
+                margin-bottom: 18pt;
+                page-break-inside: auto;
+            }
+
+            .section-header,
+            h2, h3, h4 {
+                page-break-after: avoid;
+                break-after: avoid;
+            }
+
+            details.tech-drawer {
+                border: 1px solid #999 !important;
+            }
+            details.tech-drawer > summary::after {
+                display: none !important;
+            }
+
+            .callout,
+            .quick-card,
+            .manual-figure,
+            ol.procedure-steps > li,
+            ul.checklist > li,
+            table.manual-table tr {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            .manual-figure img {
+                max-height: 2.9in !important;
+            }
+
+            a.text-link::after {
+                content: " (" attr(href) ")";
+                font-weight: 400;
+                font-size: 8pt;
+                color: #444;
+            }
+            a.internal-doc-link::after {
+                content: "" !important;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="brand-group">
+            
+            <a href="index.html" class="brand-fallback">
+                <img src="images/rixenLogo.png" alt="Rixens Enterprises" class="brand-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                <span style="display:none;">RIXENS <span>MCS7</span></span>
+            </a>
+            <nav class="doc-switcher" aria-label="Manual Edition">
+                <a href="index.html" class="active-doc">Manual Hub</a>
+                <a href="mcs7-owners-manual.html">Owner's Manual</a>
+                <a href="mcs7-remote-manual.html">Touchscreen Remote</a>
+                <a href="mcs7-installer-manual.html">Install, Wiring &amp; Firmware</a>
+            </nav>
+        </div>
+
+        <div class="topbar-actions">
+            
+            
+        </div>
+    </header>
+
+    <div class="page-wrap hub-wrap">
+        <main class="manual-sheet">
+
+            <div class="pub-header">
+                <div>
+                    <div class="pub-kicker">Rixens Enterprises • Digital Documentation Portal</div>
+                    <h1>Mobile Comfort System 7 (MCS7)</h1>
+                    <p class="pub-subtitle">Choose a quick-fix shortcut below or open the manual written for your role—so owners get simple comfort instructions without wading through builder wiring diagrams.</p>
+                </div>
+                <div class="pub-spec-box">
+                    <div><strong>System:</strong> MCS7 Hydronic (12V)</div>
+                    <div><strong>Compliance:</strong> TEI &amp; RVIA</div>
+                    <div><strong>Support:</strong> (800) 925-6260</div>
+                    <div><strong>After-Hours:</strong> (503) 744-2408</div>
+                </div>
+            </div>
+
+            <section class="manual-section" style="margin-bottom:32px;">
+                <h3 style="margin-top:0;">⚡ Need an Answer Right Now? Jump Straight to the Fix:</h3>
+                <div class="chip-grid">
+                    <a href="mcs7-owners-manual.html#sec-1" class="jump-chip">🔥 Turn On Cabin Heat</a>
+                    <a href="mcs7-owners-manual.html#sec-5-1" class="jump-chip">🚿 Take a Continuous Hot Shower</a>
+                    <a href="mcs7-remote-manual.html#sec-4" class="jump-chip">📶 Fix "Webpage Not Available" (Wi-Fi PIN 3333)</a>
+                    <a href="mcs7-remote-manual.html#sec-5-1" class="jump-chip">☁️ Fix "Blue Sky" Wall Screen</a>
+                    <a href="mcs7-owners-manual.html#sec-2-2" class="jump-chip">🎨 What Do the Icon Colors Mean?</a>
+                    <a href="mcs7-owners-manual.html#sec-7-2" class="jump-chip">❄️ Winterize for Freezing Storage</a>
+                    <a href="mcs7-installer-manual.html#sec-4-2" class="jump-chip">🔌 24-Pin PowerBox Harness Pinout</a>
+                    <a href="mcs7-installer-manual.html#sec-7" class="jump-chip">💻 Update PowerBox Firmware (Windows)</a>
+                </div>
+
+                <div class="quick-grid">
+                    <div class="quick-card">
+                        <div>
+                            <span class="doc-badge">For Vehicle Owners</span>
+                            <h4>1. MCS7 Owner's Operations Manual</h4>
+                            <p style="font-size:0.9rem; color:var(--ink-secondary);">Everything you need for daily travel comfort—without any installer clutter:</p>
+                            <ul>
+                                <li>2-minute Quick Start for heat &amp; showers</li>
+                                <li>Furnace vs. Electric vs. Engine comparison</li>
+                                <li>Icon &amp; Fluid Temp color decoder</li>
+                                <li>Controlling MCS7 from your phone</li>
+                                <li>Coolant care &amp; 10 PSI freeze winterization</li>
+                            </ul>
+                        </div>
+                        <a href="mcs7-owners-manual.html" class="hub-btn primary-btn">Open Owner's Manual →</a>
+                    </div>
+
+                    <div class="quick-card" style="border-top-color:#1d4ed8;">
+                        <div>
+                            <span class="doc-badge remote-badge">Wall Display Guide</span>
+                            <h4>2. 5.5" Touchscreen Remote Guide</h4>
+                            <p style="font-size:0.9rem; color:var(--ink-secondary);">Dedicated guide for the wall-mounted wireless Android Kiosk display:</p>
+                            <ul>
+                                <li>Refreshing a stalled browser screen</li>
+                                <li>Re-pairing to <code class="ui-key">RIXEN...</code> Wi-Fi (<code class="ui-key">PIN 3333</code>)</li>
+                                <li>Forgetting home Wi-Fi networks</li>
+                                <li>Recovering from "Blue Sky" Android desktop</li>
+                                <li>Wall cutout &amp; optional mounting plate specs</li>
+                            </ul>
+                        </div>
+                        <a href="mcs7-remote-manual.html" class="hub-btn">Open Touchscreen Guide →</a>
+                    </div>
+
+                    <div class="quick-card" style="border-top-color:#ea580c;">
+                        <div>
+                            <span class="doc-badge installer-badge">Upfitters &amp; Service Techs</span>
+                            <h4>3. Installation, Wiring &amp; Firmware</h4>
+                            <p style="font-size:0.9rem; color:var(--ink-secondary);">Complete mechanical, plumbing, electrical, and software reference:</p>
+                            <ul>
+                                <li>System plumbing schematics (Floor, Engine, Domestic)</li>
+                                <li>Furnace, fuel pump (15°–35°) &amp; glycol pump mounting</li>
+                                <li>24-Pin PowerBox harness &amp; component wiring</li>
+                                <li>Hardware Setup, air purge &amp; bench fuel priming</li>
+                                <li>S3 ECU diagnostics &amp; Windows Firmware Update</li>
+                            </ul>
+                        </div>
+                        <a href="mcs7-installer-manual.html" class="hub-btn">Open Installer &amp; Service Manual →</a>
+                    </div>
+                </div>
+
+                <div class="callout callout-note" style="margin-top:26px;">
+                    <span class="callout-title">Tip — Printing or Saving Any Manual as a Clean PDF</span>
+                    <p>Open any of the three manuals above and click <strong>⎙ Print / Save PDF</strong> in the top-right bar. Navigation bars hide automatically and all expandable wiring/firmware tables open cleanly for Letter-size binder printing.</p>
+                </div>
+
+                <footer class="manual-footer">
+                    <div>
+                        <h4>Rixens Enterprises, Inc. — Technical &amp; Customer Support</h4>
+                        <ul class="support-list">
+                            <li><strong>Toll-Free Support (M–F, 8 AM – 5 PM PT):</strong> (800) 925-6260</li>
+                            <li><strong>Main Office (Sandy, Oregon):</strong> (503) 668-6090 <em>(New Upfitters: Ext. 007)</em></li>
+                            <li><strong>After-Hours Emergency Tech Support (Call or Text):</strong> (503) 744-2408</li>
+                            <li><strong>Email &amp; Documents:</strong> <a href="mailto:contact@rixens.com" class="text-link">contact@rixens.com</a> • <a href="https://rixens.com/pages/mcs7-hydronic-system-documents" target="_blank" rel="noopener" class="text-link">MCS7 Document Library</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Factory Location</h4>
+                        <p style="margin:0;">37600 C Ruben Ln.<br>Sandy, OR 97055<br>Est. 1985 • TEI &amp; RVIA Compliant<br><a href="https://rixens.com" target="_blank" rel="noopener" class="text-link">www.rixens.com</a></p>
+                    </div>
+                </footer>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // 1. Mobile sidebar toggle
+            const menuBtn = document.getElementById("menu-toggle");
+            const sidebar = document.getElementById("sidebar");
+            if (menuBtn && sidebar) {
+                menuBtn.addEventListener("click", () => sidebar.classList.toggle("open"));
+                sidebar.querySelectorAll("a").forEach(link => {
+                    link.addEventListener("click", () => {
+                        if (window.innerWidth <= 1060) sidebar.classList.remove("open");
+                    });
+                });
+            }
+
+            // 2. Auto-open <details> drawers when targeted by URL #hash or internal link click
+            const openDrawerForTarget = (hash) => {
+                if (!hash) return;
+                const el = document.querySelector(hash);
+                if (!el) return;
+                if (el.tagName === "DETAILS") el.open = true;
+                const parentDetails = el.closest("details");
+                if (parentDetails) parentDetails.open = true;
+            };
+            openDrawerForTarget(window.location.hash);
+            window.addEventListener("hashchange", () => openDrawerForTarget(window.location.hash));
+            document.querySelectorAll('a[href^="#"]').forEach(a => {
+                a.addEventListener("click", () => openDrawerForTarget(a.getAttribute("href")));
+            });
+
+            // 3. Auto-expand all <details> drawers before printing so Save-as-PDF captures everything
+            window.addEventListener("beforeprint", () => {
+                document.querySelectorAll("details.tech-drawer").forEach(d => {
+                    d.dataset.wasOpen = d.open ? "true" : "false";
+                    d.open = true;
+                });
+            });
+            window.addEventListener("afterprint", () => {
+                document.querySelectorAll("details.tech-drawer").forEach(d => {
+                    if (d.dataset.wasOpen === "false") d.open = false;
+                });
+            });
+
+            // 4. Scroll-spy active section highlighting
+            const sections = document.querySelectorAll("section.manual-section[id]");
+            const subHeadings = document.querySelectorAll("h3[id], details[id]");
+            const topNavItems = document.querySelectorAll(".toc-list > li");
+            const subNavItems = document.querySelectorAll(".sub-toc > li");
+
+            const updateActiveNav = () => {
+                let activeSec = "";
+                let activeSub = "";
+                const offset = 140;
+
+                sections.forEach(sec => {
+                    if (window.scrollY >= sec.offsetTop - offset) {
+                        activeSec = sec.id;
+                    }
+                });
+
+                subHeadings.forEach(sub => {
+                    if (window.scrollY >= sub.offsetTop - offset) {
+                        activeSub = sub.id;
+                    }
+                });
+
+                topNavItems.forEach(li => {
+                    const a = li.querySelector(":scope > a");
+                    li.classList.toggle("active", Boolean(a && a.getAttribute("href") === `#${activeSec}`));
+                });
+
+                subNavItems.forEach(li => {
+                    const a = li.querySelector("a");
+                    li.classList.toggle("active-sub", Boolean(a && a.getAttribute("href") === `#${activeSub}`));
+                });
+            };
+
+            if (sections.length) {
+                window.addEventListener("scroll", updateActiveNav, { passive: true });
+                updateActiveNav();
+            }
+
+            // 5. Quick Section Filter / Search (auto-opens matching drawers)
+            const searchInput = document.getElementById("manual-search");
+            if (searchInput) {
+                searchInput.addEventListener("input", (e) => {
+                    const q = e.target.value.trim().toLowerCase();
+                    sections.forEach(sec => {
+                        if (!q) {
+                            sec.classList.remove("search-hidden");
+                        } else {
+                            const match = sec.innerText.toLowerCase().includes(q);
+                            sec.classList.toggle("search-hidden", !match);
+                            if (match) {
+                                sec.querySelectorAll("details.tech-drawer").forEach(d => {
+                                    if (d.innerText.toLowerCase().includes(q)) d.open = true;
+                                });
+                            }
+                        }
+                    });
+                });
+            }
+
+            // 6. Image Lightbox Modal
+            const modal = document.getElementById("image-modal");
+            const modalImg = document.getElementById("expanded-img");
+            const closeBtn = document.querySelector(".close-modal");
+
+            document.querySelectorAll(".manual-figure img").forEach(img => {
+                img.addEventListener("click", () => {
+                    if (img.style.display === "none") return;
+                    modalImg.src = img.src;
+                    modalImg.alt = img.alt;
+                    modal.classList.add("open");
+                });
+            });
+
+            const closeModal = () => modal && modal.classList.remove("open");
+            if (closeBtn) closeBtn.addEventListener("click", closeModal);
+            if (modal) {
+                modal.addEventListener("click", (e) => {
+                    if (e.target === modal) closeModal();
+                });
+            }
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") closeModal();
+            });
+        });
+
+        // Graceful handler when local screenshot files haven't been dropped into images/ yet
+        function handleMissingImg(imgEl) {
+            imgEl.style.display = "none";
+            const fallback = imgEl.parentElement.querySelector(".img-missing-box");
+            if (fallback) fallback.style.display = "block";
+        }
+    </script>
+</body>
+</html>
